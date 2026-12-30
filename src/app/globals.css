@@ -1,0 +1,215 @@
+:root {
+  color-scheme: dark;
+  --ink: #14201b;
+  --panel: #1c2822;
+  --paper: #f3ead7;
+  --muted: #c9bfae;
+  --line: #314239;
+  --brass: #d7b56d;
+  --danger: #e7a39a;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  border: 1px solid var(--line);
+  background: #24352d;
+  color: var(--paper);
+  border-radius: 999px;
+  padding: 0.65rem 1rem;
+  min-height: 44px;
+}
+
+button:disabled { opacity: 0.45; }
+
+.primary {
+  background: var(--brass);
+  color: #1c2822;
+  border-color: var(--brass);
+  font-weight: 700;
+}
+
+.ghost { background: transparent; }
+
+.shell {
+  min-height: 100dvh;
+  padding: 16px;
+}
+
+.home {
+  max-width: 460px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding-top: 28px;
+}
+
+.hero h1 {
+  font-size: 3.4rem;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  color: var(--brass);
+  margin: 0 0 8px;
+}
+
+.lede { color: var(--muted); line-height: 1.45; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+label { display: grid; gap: 6px; color: var(--muted); }
+
+input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #101814;
+  color: var(--paper);
+  padding: 0.75rem 0.8rem;
+  min-height: 44px;
+}
+
+.row { display: flex; gap: 8px; align-items: center; }
+.wrap { flex-wrap: wrap; }
+
+.chip.on { background: var(--brass); color: #1c2822; border-color: var(--brass); }
+
+.error { color: var(--danger); margin: 0; }
+.muted { color: var(--muted); margin: 0; }
+
+.game {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 8px;
+  height: 100dvh;
+  padding: 8px;
+}
+
+.topbar, .top-actions, .status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.top-actions { justify-content: flex-end; flex-wrap: wrap; }
+.top-actions button { min-height: 36px; padding: 0.4rem 0.75rem; }
+
+.code {
+  margin-left: 8px;
+  letter-spacing: 0.16em;
+  color: var(--brass);
+}
+
+.status {
+  background: #24352d;
+  border-radius: 12px;
+  padding: 8px 12px;
+  justify-content: flex-start;
+}
+
+.board-wrap {
+  position: relative;
+  min-height: 280px;
+  background: #101814;
+  border-radius: 16px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.board { display: block; width: 100%; height: 100%; touch-action: none; }
+
+.fit-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  min-height: 36px;
+  padding: 0.35rem 0.7rem;
+}
+
+.dock {
+  display: grid;
+  gap: 8px;
+  max-height: 38dvh;
+  overflow: auto;
+  padding-bottom: 8px;
+}
+
+.clue {
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.clue-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.clue p, .hexinfo { margin: 6px 0 0; line-height: 1.4; }
+
+.log {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.seat-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.seat-list li { display: flex; gap: 8px; align-items: center; }
+.seat-list li span:last-child { margin-left: auto; color: var(--muted); }
+.lobby { max-width: 520px; width: 100%; margin: 12px auto; }
+.game:has(.lobby) { display: block; height: auto; min-height: 100dvh; }
+.swatch, .swatch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #f3ead7;
+  padding: 0;
+  min-height: 28px;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 10, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 5;
+}
+
+.modal .card { max-width: 520px; max-height: 86dvh; overflow: auto; }
+.reveal { margin-top: 4px; }
+
+@media (min-width: 860px) {
+  .game {
+    grid-template-columns: 1fr 340px;
+    grid-template-rows: auto auto 1fr;
+  }
+  .topbar { grid-column: 1 / -1; }
+  .status { grid-column: 1 / -1; }
+  .board-wrap { min-height: 0; }
+  .dock { max-height: none; }
+}
