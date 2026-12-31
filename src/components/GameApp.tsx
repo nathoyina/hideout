@@ -5,9 +5,9 @@ import { clueHolds, clueYes, describeClue, hexSummary } from "@/game/clues";
 import type { ClientAction, GameMode, PlayerView } from "@/game/types";
 import { PLAYER_COLORS } from "@/game/types";
 import { Button, ButtonGroup, ButtonStack, Choice, Dialog, SwatchButton } from "@/design/ui";
+import { ExampleBoard } from "./ExampleBoard";
 import { HexBoard } from "./HexBoard";
 import { ClueListDialog } from "./ClueList";
-import { ExampleBoard } from "./ExampleBoard";
 import { GuideDialog } from "./MapGuide";
 import { isMuted, playCube, playDisc, playTurn, playWin, setMuted } from "@/lib/sound";
 
