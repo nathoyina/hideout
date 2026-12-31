@@ -202,6 +202,7 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-lg); }
 .lobby { width: 100%; max-width: 520px; margin: 0 auto; gap: var(--gap-section); }
 .seat-list { display: grid; gap: var(--space-2); }
 .seat-list li { display: flex; align-items: center; gap: var(--gap-inline); }
+.seat-list .btn { margin-left: auto; }
 .seat-state { margin-left: auto; color: var(--color-text-muted); }
 
 /* Map guide */

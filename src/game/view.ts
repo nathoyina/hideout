@@ -28,6 +28,7 @@ export function viewFor(state: GameState, playerId: string): PlayerView {
       ready: seat.ready,
       connected: seat.connected,
       spectator: seat.spectator,
+      robot: seat.robot === true,
       isHost: seat.id === state.hostId,
     })),
     map: state.map,

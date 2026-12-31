@@ -1,12 +1,16 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { applyAction, createLobby, RuleError } from "@/game/engine";
+import { addRobot, applyAction, createLobby, freeColor, robotUp, RuleError } from "@/game/engine";
+import { robotMove } from "@/game/robot";
 import { viewFor } from "@/game/view";
-import type { ClientAction, GameMode, GameState, PlayerColorId, PlayerView, Seat } from "@/game/types";
-import { PLAYER_COLORS } from "@/game/types";
+import type { ClientAction, GameMode, GameState, PlayerView, Seat } from "@/game/types";
 import { blobRoomsEnabled, insertBlobRoom, readBlobRoom, updateBlobRoom } from "@/lib/blob-rooms";
 import { sql } from "@/lib/db";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/** Long enough to see each robot move land before the next one. */
+const ROBOT_PAUSE_MS = 1500;
+const STARTING_ROBOTS = 2;
 
 const cache = globalThis as unknown as { roomLock?: Promise<void> };
 
@@ -47,12 +51,6 @@ function newCode(): string {
 
 function newToken(): string {
   return randomBytes(18).toString("base64url");
-}
-
-function freeColor(state: GameState): PlayerColorId {
-  const taken = new Set(state.seats.filter((s) => !s.spectator).map((s) => s.color));
-  const free = PLAYER_COLORS.find((c) => !taken.has(c.id));
-  return free?.id ?? "slate";
 }
 
 async function load(code: string): Promise<{ state: GameState; etag?: string }> {
@@ -100,6 +98,11 @@ async function save(state: GameState, expectedVersion: number | null, etag?: str
   if (!rows[0]) throw new RuleError("The room changed. Try again.");
 }
 
+/** Someone else saved the room first. */
+function isConflict(error: unknown): boolean {
+  return error instanceof RuleError && error.message === "The room changed. Try again.";
+}
+
 function seatForToken(state: GameState, token: string): Seat {
   const hash = hashToken(token);
   const seat = state.seats.find((s) => s.tokenHash === hash);
@@ -107,7 +110,11 @@ function seatForToken(state: GameState, token: string): Seat {
   return seat;
 }
 
-export async function createRoom(nicknameRaw: unknown, modeRaw: unknown): Promise<{ token: string; view: PlayerView }> {
+export async function createRoom(
+  nicknameRaw: unknown,
+  modeRaw: unknown,
+  withRobots: boolean,
+): Promise<{ token: string; view: PlayerView }> {
   return withLock(async () => {
     const nickname = cleanNickname(nicknameRaw);
     const mode: GameMode = modeRaw === "advanced" ? "advanced" : "normal";
@@ -129,6 +136,10 @@ export async function createRoom(nicknameRaw: unknown, modeRaw: unknown): Promis
         clue: null,
       };
       const state = createLobby(code, host, mode);
+      if (withRobots) {
+        host.ready = true;
+        for (let i = 0; i < STARTING_ROBOTS; i++) addRobot(state);
+      }
       await save(state, null);
       return { token, view: viewFor(state, host.id) };
     }
@@ -167,8 +178,7 @@ export async function joinRoom(
         await save(state, expected, loaded.etag);
         return { token, view: viewFor(state, seat.id) };
       } catch (error) {
-        const conflict = error instanceof RuleError && error.message === "The room changed. Try again.";
-        if (!conflict || attempt === 3) throw error;
+        if (!isConflict(error) || attempt === 3) throw error;
       }
     }
     throw new RuleError("The room changed. Try again.");
@@ -177,9 +187,34 @@ export async function joinRoom(
 
 export async function readRoom(codeRaw: string, token: string): Promise<PlayerView> {
   const code = cleanCode(codeRaw);
-  const { state } = await load(code);
+  let { state } = await load(code);
   const seat = seatForToken(state, token);
+  if (robotDue(state)) state = await playRobot(code);
   return viewFor(state, seat.id);
+}
+
+function robotDue(state: GameState): boolean {
+  return robotUp(state) !== null && Date.now() - (state.movedAt ?? 0) >= ROBOT_PAUSE_MS;
+}
+
+/** Plays one robot move. Nothing runs between requests here, so whoever is polling the room drives the robots. */
+async function playRobot(code: string): Promise<GameState> {
+  return withLock(async () => {
+    const { state, etag } = await load(code);
+    const robot = robotUp(state);
+    if (!robot || !robotDue(state)) return state;
+    const move = robotMove(viewFor(state, robot.id));
+    if (!move) return state;
+    const next = applyAction(state, robot.id, move);
+    next.movedAt = Date.now();
+    try {
+      await save(next, state.version, etag);
+      return next;
+    } catch (error) {
+      if (isConflict(error)) return (await load(code)).state;
+      throw error;
+    }
+  });
 }
 
 export async function actRoom(codeRaw: string, token: string, action: ClientAction): Promise<PlayerView> {
@@ -191,12 +226,12 @@ export async function actRoom(codeRaw: string, token: string, action: ClientActi
       const expected = state.version;
       const seat = seatForToken(state, token);
       const next = applyAction(state, seat.id, action);
+      next.movedAt = Date.now();
       try {
         await save(next, expected, loaded.etag);
         return viewFor(next, seat.id);
       } catch (error) {
-        const conflict = error instanceof RuleError && error.message === "The room changed. Try again.";
-        if (!conflict || attempt === 3) throw error;
+        if (!isConflict(error) || attempt === 3) throw error;
       }
     }
     throw new RuleError("The room changed. Try again.");
