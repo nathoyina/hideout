@@ -51,6 +51,12 @@ function saveSession(session: Session | null) {
   localStorage.setItem(SESSION_KEY, raw);
 }
 
+/** A slow poll can arrive after a newer move. Keep the newer room state. */
+function newerView(current: PlayerView | null, incoming: PlayerView): PlayerView {
+  if (current && current.code === incoming.code && incoming.version < current.version) return current;
+  return incoming;
+}
+
 export function GameApp() {
   const [nickname, setNickname] = useState("");
   const [codeInput, setCodeInput] = useState("");
@@ -100,9 +106,7 @@ export function GameApp() {
     async function pull() {
       try {
         const data = await api<{ view: PlayerView }>(`/api/rooms/${session!.code}?token=${encodeURIComponent(session!.token)}`);
-        if (!stop) {
-          setView(data.view);
-        }
+        if (!stop) setView((current) => newerView(current, data.view));
       } catch (err) {
         if (!stop) setError(err instanceof Error ? err.message : "Could not reach the room");
       }
@@ -228,7 +232,7 @@ export function GameApp() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ token: session.token, action }),
       });
-      setView(data.view);
+      setView((current) => newerView(current, data.view));
       setIntent(null);
       setAskTarget(null);
       setPendingSearch(null);
