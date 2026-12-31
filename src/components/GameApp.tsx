@@ -78,6 +78,7 @@ export function GameApp() {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState<"create" | "robots" | "join" | "watch" | null>(null);
   const prev = useRef<PlayerView | null>(null);
+  const sending = useRef(false);
   const copiedTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -224,7 +225,8 @@ export function GameApp() {
   }
 
   async function act(action: ClientAction) {
-    if (!session) return;
+    if (!session || sending.current) return;
+    sending.current = true;
     setError("");
     try {
       const data = await api<{ view: PlayerView }>(`/api/rooms/${session.code}/action`, {
@@ -238,6 +240,8 @@ export function GameApp() {
       setPendingSearch(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "That move was refused");
+    } finally {
+      sending.current = false;
     }
   }
 
