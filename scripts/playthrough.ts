@@ -110,12 +110,22 @@ while (view.phase !== "finished" && guard < 12) {
 if (view.phase !== "finished" || view.reveal?.habitatId !== habitat) {
   throw new Error(`game did not finish cleanly: ${view.phase}`);
 }
+const winner = view.winnerId;
+const clues = view.reveal.clues.length;
 
 const spectator = await post(`/api/rooms/${code}`, { nickname: "Dee", spectator: true });
 if (spectator.view.you.clue) throw new Error("spectator received a clue");
 if (!spectator.view.reveal) throw new Error("spectator should see the reveal after the win");
 
-console.log(JSON.stringify({ code, habitat, winner: view.winnerId, clues: view.reveal.clues.length }, null, 2));
+view = await act(code, host.token, { type: "rematch" });
+if (view.phase !== "lobby" || view.reveal || view.map || view.you.clue) {
+  throw new Error("rematch did not return the room to the lobby");
+}
+if (view.players.filter((player) => !player.spectator).some((player) => player.ready)) {
+  throw new Error("seekers should ready up again after a rematch");
+}
+
+console.log(JSON.stringify({ code, habitat, winner, clues }, null, 2));
 }
 
 main().catch((error) => {

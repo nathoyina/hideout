@@ -174,6 +174,48 @@ describe("rules engine", () => {
     expect(view.reveal?.clues).toHaveLength(3);
   });
 
+  it("lets the host return a finished room to the lobby for another search", () => {
+    let state = finishSetup(startGame(3, 37));
+    if (state.cubes[state.habitatId!] !== undefined) state = finishSetup(startGame(3, 38));
+    const hideout = state.habitatId!;
+    const actor = playingSeats(state)[state.turnIndex];
+    state = applyAction(state, actor.id, { type: "search", hexId: hideout });
+    expect(state.phase).toBe("finished");
+    state.seats.push({
+      id: "watch",
+      tokenHash: "hash-watch",
+      nickname: "Dee",
+      color: "slate",
+      ready: false,
+      connected: true,
+      spectator: true,
+      clue: null,
+    });
+    expect(() => applyAction(state, "p1", { type: "rematch" })).toThrow(/host/);
+    expect(() => applyAction(lobbyWith(3), "p0", { type: "rematch" })).toThrow(/still going/);
+    state = applyAction(state, "p0", { type: "rematch" });
+    expect(state.phase).toBe("lobby");
+    expect(state.map).toBeNull();
+    expect(state.habitatId).toBeNull();
+    expect(state.winnerId).toBeNull();
+    expect(state.cubes).toEqual({});
+    expect(state.discs).toEqual({});
+    expect(state.seats.map((seat) => seat.nickname)).toEqual(["Ada", "P1", "P2", "Dee"]);
+    expect(state.seats.filter((seat) => !seat.spectator).every((seat) => seat.clue === null && !seat.ready)).toBe(true);
+    expect(state.seats.find((seat) => seat.id === "watch")?.spectator).toBe(true);
+    const lobbyView = viewFor(state, "p1");
+    expect(lobbyView.reveal).toBeNull();
+    expect(lobbyView.you.clue).toBeNull();
+    expect(lobbyView.map).toBeNull();
+    state = applyAction(readyAll(state), "p0", { type: "start" }, 99);
+    expect(state.phase).toBe("setup");
+    expect(state.habitatId).not.toBeNull();
+    const nextClues = state.seats.filter((seat) => !seat.spectator).map((seat) => seat.clue!.id);
+    expect(nextClues).toHaveLength(3);
+    expect(viewFor(state, "p0").reveal).toBeNull();
+    assertPrivate(viewFor(state, "p0"), state, "p0");
+  });
+
   it("blocks questions and searches on a cubed space", () => {
     const state = finishSetup(startGame(3, 41));
     const cubed = Number(Object.keys(state.cubes)[0]);
