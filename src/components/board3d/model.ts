@@ -171,8 +171,11 @@ const SIDE_SPOTS: [number, number][] = [
 ];
 const BACK_SPOT: [number, number] = [0, -0.6];
 
+/** Up to three discs in a front row, the rest behind them. */
 function discSpot(index: number, count: number): [number, number] {
-  return [(index - (count - 1) / 2) * 0.32, 0.5];
+  const front = Math.min(count, 3);
+  if (index < front) return [(index - (front - 1) / 2) * 0.46, 0.42];
+  return [(index - front - (count - front - 1) / 2) * 0.46, -0.02];
 }
 
 /** Everything standing on the table. It knows nothing about cameras or input. */
@@ -216,10 +219,10 @@ export class BoardModel {
     this.beacon = this.makeBeacon();
     this.group.add(this.glow, this.selectedRing, this.hoverRing, this.beacon);
 
-    const discRim = new CylinderGeometry(0.165, 0.165, 0.05, 20);
+    const discRim = new CylinderGeometry(0.24, 0.24, 0.05, 24);
     discRim.translate(0, 0.025, 0);
-    const disc = new CylinderGeometry(0.135, 0.135, 0.11, 20);
-    disc.translate(0, 0.055, 0);
+    const disc = new CylinderGeometry(0.195, 0.195, 0.15, 24);
+    disc.translate(0, 0.075, 0);
     const cubeRim = new BoxGeometry(0.62, 0.05, 0.62);
     cubeRim.translate(0, 0.025, 0);
     const cube = new RoundedBoxGeometry(0.52, 0.52, 0.52, 2, 0.06);
@@ -463,8 +466,8 @@ export class BoardModel {
 
   private makeBeacon(): Group {
     const beacon = new Group();
-    const beam = new CylinderGeometry(0.5, 0.72, 5, 6, 1, true);
-    beam.translate(0, 2.5, 0);
+    const beam = new CylinderGeometry(0.8, 0.8, 3.2, 6, 1, true);
+    beam.translate(0, 1.6, 0);
     beacon.add(
       new Mesh(
         this.own(beam),
@@ -472,7 +475,7 @@ export class BoardModel {
           new MeshBasicMaterial({
             color: BOARD_COLOR.glow,
             transparent: true,
-            opacity: 0.32,
+            opacity: 0.14,
             blending: AdditiveBlending,
             depthWrite: false,
             side: DoubleSide,
