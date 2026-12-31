@@ -3,6 +3,7 @@ import { applyAction, createLobby, RuleError } from "@/game/engine";
 import { viewFor } from "@/game/view";
 import type { ClientAction, GameMode, GameState, PlayerColorId, PlayerView, Seat } from "@/game/types";
 import { PLAYER_COLORS } from "@/game/types";
+import { blobRoomsEnabled, insertBlobRoom, readBlobRoom, updateBlobRoom } from "@/lib/blob-rooms";
 import { sql } from "@/lib/db";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -54,16 +55,36 @@ function freeColor(state: GameState): PlayerColorId {
   return free?.id ?? "slate";
 }
 
-async function load(code: string): Promise<GameState> {
+async function load(code: string): Promise<{ state: GameState; etag?: string }> {
+  if (blobRoomsEnabled()) {
+    const stored = await readBlobRoom(code);
+    if (!stored) throw new RuleError("No room with that code");
+    return stored;
+  }
   const rows = await sql<{ state: GameState }>("select state from rooms where code = $1", [code]);
   if (!rows[0]) throw new RuleError("No room with that code");
   const state = rows[0].state;
-  if (typeof state === "string") return JSON.parse(state) as GameState;
-  return state;
+  if (typeof state === "string") return { state: JSON.parse(state) as GameState };
+  return { state };
 }
 
-async function save(state: GameState, expectedVersion: number | null) {
+async function roomTaken(code: string): Promise<boolean> {
+  if (blobRoomsEnabled()) return (await readBlobRoom(code)) !== null;
+  const existing = await sql("select code from rooms where code = $1", [code]);
+  return Boolean(existing[0]);
+}
+
+async function save(state: GameState, expectedVersion: number | null, etag?: string) {
   state.version = (expectedVersion ?? 0) + 1;
+  if (blobRoomsEnabled()) {
+    if (expectedVersion === null) {
+      await insertBlobRoom(state);
+      return;
+    }
+    if (!etag) throw new RuleError("The room changed. Try again.");
+    await updateBlobRoom(state, etag);
+    return;
+  }
   if (expectedVersion === null) {
     await sql("insert into rooms (code, state, version) values ($1, $2::jsonb, $3)", [
       state.code,
@@ -90,11 +111,12 @@ export async function createRoom(nicknameRaw: unknown, modeRaw: unknown): Promis
   return withLock(async () => {
     const nickname = cleanNickname(nicknameRaw);
     const mode: GameMode = modeRaw === "advanced" ? "advanced" : "normal";
-    await sql("delete from rooms where updated_at < now() - interval '2 days'");
+    if (!blobRoomsEnabled()) {
+      await sql("delete from rooms where updated_at < now() - interval '2 days'");
+    }
     for (let attempt = 0; attempt < 8; attempt++) {
       const code = newCode();
-      const existing = await sql("select code from rooms where code = $1", [code]);
-      if (existing[0]) continue;
+      if (await roomTaken(code)) continue;
       const token = newToken();
       const host: Seat = {
         id: randomUUID(),
@@ -122,7 +144,8 @@ export async function joinRoom(
   return withLock(async () => {
     const code = cleanCode(codeRaw);
     const nickname = cleanNickname(nicknameRaw);
-    const state = await load(code);
+    const loaded = await load(code);
+    const state = loaded.state;
     const expected = state.version;
     const players = state.seats.filter((s) => !s.spectator);
     const asSpectator = spectator || state.phase !== "lobby" || players.length >= 5;
@@ -139,14 +162,14 @@ export async function joinRoom(
       clue: null,
     };
     state.seats.push(seat);
-    await save(state, expected);
+    await save(state, expected, loaded.etag);
     return { token, view: viewFor(state, seat.id) };
   });
 }
 
 export async function readRoom(codeRaw: string, token: string): Promise<PlayerView> {
   const code = cleanCode(codeRaw);
-  const state = await load(code);
+  const { state } = await load(code);
   const seat = seatForToken(state, token);
   return viewFor(state, seat.id);
 }
@@ -154,11 +177,12 @@ export async function readRoom(codeRaw: string, token: string): Promise<PlayerVi
 export async function actRoom(codeRaw: string, token: string, action: ClientAction): Promise<PlayerView> {
   return withLock(async () => {
     const code = cleanCode(codeRaw);
-    const state = await load(code);
+    const loaded = await load(code);
+    const state = loaded.state;
     const expected = state.version;
     const seat = seatForToken(state, token);
     const next = applyAction(state, seat.id, action);
-    await save(next, expected);
+    await save(next, expected, loaded.etag);
     return viewFor(next, seat.id);
   });
 }
