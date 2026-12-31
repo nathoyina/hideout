@@ -9,6 +9,7 @@ export async function POST(request: Request) {
     const created = await createRoom(body.nickname, body.mode);
     return NextResponse.json(created);
   } catch (error) {
+    console.error(error);
     return NextResponse.json({ error: errorMessage(error) }, { status: 400 });
   }
 }

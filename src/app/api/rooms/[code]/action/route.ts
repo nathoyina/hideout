@@ -14,6 +14,7 @@ export async function POST(request: Request, context: { params: Promise<{ code: 
     const view = await actRoom(code, body.token, body.action);
     return NextResponse.json({ view });
   } catch (error) {
+    console.error(error);
     return NextResponse.json({ error: errorMessage(error) }, { status: 400 });
   }
 }
