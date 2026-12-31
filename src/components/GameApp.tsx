@@ -70,7 +70,7 @@ export function GameApp() {
   const [pendingSearch, setPendingSearch] = useState<number | null>(null);
   const [muted, setMutedState] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [busy, setBusy] = useState<"create" | "join" | "watch" | null>(null);
+  const [busy, setBusy] = useState<"create" | "robots" | "join" | "watch" | null>(null);
   const prev = useRef<PlayerView | null>(null);
   const copiedTimer = useRef<number | null>(null);
 
@@ -174,14 +174,14 @@ export function GameApp() {
     }
   }
 
-  async function create() {
+  async function create(robots = false) {
     setError("");
-    setBusy("create");
+    setBusy(robots ? "robots" : "create");
     try {
       const data = await api<{ token: string; view: PlayerView }>("/api/rooms", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ nickname, mode }),
+        body: JSON.stringify({ nickname, mode, robots }),
       });
       const next = { code: data.view.code, token: data.token };
       saveSession(next);
@@ -308,9 +308,13 @@ export function GameApp() {
               />
             </label>
             <Choice label="Game mode" value={mode} options={MODES} onChange={setMode} />
-            <Button variant="primary" block onClick={create} disabled={busy !== null}>
+            <Button variant="primary" block onClick={() => void create()} disabled={busy !== null}>
               {busy === "create" ? "Creating…" : "Create a room"}
             </Button>
+            <Button block onClick={() => void create(true)} disabled={busy !== null}>
+              {busy === "robots" ? "Setting up…" : "Play with robots"}
+            </Button>
+            <p className="muted">Play with robots seats two robots with you. The host can add more, up to five seekers.</p>
           </div>
           <hr className="divider" />
           <div className="stack">
@@ -424,11 +428,22 @@ export function GameApp() {
                   <span className="swatch" style={{ background: PLAYER_COLORS.find((c) => c.id === player.color)?.hex }} />
                   <span>
                     {player.nickname}
+                    {player.robot ? " · robot" : ""}
                     {player.isHost ? " · host" : ""}
                     {player.spectator ? " · watching" : ""}
                     {player.id === view.you.id ? " · you" : ""}
                   </span>
-                  <span className="seat-state">{player.spectator ? "" : player.ready ? "Ready" : "Waiting"}</span>
+                  {player.robot && me?.isHost ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => void act({ type: "removeRobot", playerId: player.id })}
+                    >
+                      Remove
+                    </Button>
+                  ) : (
+                    <span className="seat-state">{player.spectator ? "" : player.ready ? "Ready" : "Waiting"}</span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -467,6 +482,11 @@ export function GameApp() {
                   </Button>
                 )}
               </ButtonStack>
+            )}
+            {me?.isHost && !view.you.spectator && seated.length < 5 && (
+              <Button block onClick={() => void act({ type: "addRobot" })}>
+                Add a robot
+              </Button>
             )}
             <p className="muted">{seated.length} of 3–5 seekers seated.</p>
             <p className="muted">
@@ -651,6 +671,7 @@ function PlayerKey({
           <span className="swatch swatch-sm" style={{ background: PLAYER_COLORS.find((c) => c.id === player.color)?.hex }} />
           <span className="player-name">{player.nickname}</span>
           {player.id === youId && <span className="muted">you</span>}
+          {player.robot && <span className="muted">robot</span>}
         </li>
       ))}
     </ul>
@@ -665,6 +686,7 @@ function HowTo({ onClose }: { onClose: () => void }) {
       <p>A disc means “this space could still be the hideout, by my clue.” A cube means “my clue rules this space out.” Only one cube fits on a space. You cannot ask about, search, or mark a space that already has a cube.</p>
       <p>At the start, each seeker places two cubes on spaces their own clue rules out, one per turn.</p>
       <p>On your turn, either ask one other seeker about any open space, or search a space your own clue allows. Answers are marked automatically and honestly.</p>
+      <p>Play with robots starts a room with two robots. They place pieces, ask, and search by themselves, and they only know their own clue. The host can add or remove robots before the search starts.</p>
       <p>If your question or search makes someone place a cube, you must place one of your own cubes too. A search wins only when every other seeker can mark the space with a disc.</p>
       <p>Normal mode uses positive clues and three colours of each structure: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, black.</p>
       <p>Open Clues for every clue a seeker could be holding, grouped by type.</p>

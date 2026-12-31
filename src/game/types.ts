@@ -76,6 +76,8 @@ export interface Seat {
   ready: boolean;
   connected: boolean;
   spectator: boolean;
+  /** Played by the server. Missing on rooms made before robots existed. */
+  robot?: boolean;
   clue: Clue | null;
 }
 
@@ -99,6 +101,8 @@ export interface GameState {
   log: LogEntry[];
   nextLogId: number;
   createdAt: number;
+  /** When the last action landed, so robots can pause before they move. */
+  movedAt?: number;
 }
 
 export interface PublicPlayer {
@@ -108,6 +112,7 @@ export interface PublicPlayer {
   ready: boolean;
   connected: boolean;
   spectator: boolean;
+  robot: boolean;
   isHost: boolean;
 }
 
@@ -144,6 +149,8 @@ export type ClientAction =
   | { type: "ready"; ready: boolean }
   | { type: "mode"; mode: GameMode }
   | { type: "color"; color: PlayerColorId }
+  | { type: "addRobot" }
+  | { type: "removeRobot"; playerId: string }
   | { type: "start" }
   | { type: "setupCube"; hexId: number }
   | { type: "question"; hexId: number; targetId: string }

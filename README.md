@@ -20,6 +20,7 @@ Open http://127.0.0.1:43123. Create a room, share the link, and have each friend
 - A disc means a clue still allows that space. A cube means a clue rules it out.
 - On a turn, ask another player about a space, or search a space your own clue allows.
 - **Clues** in the game menu lists every clue the current mode can deal, grouped by type.
+- **Play with robots** starts a room with two robots. The host can add or remove robots before the search starts.
 - The server marks every answer from the private clues, so nobody can mis-mark a space.
 
 ## Design system

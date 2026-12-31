@@ -10,6 +10,9 @@ export class RuleError extends Error {
   }
 }
 
+const MAX_SEATS = 5;
+const ROBOT_NAMES = ["Cogbot", "Boltbot", "Gearbot", "Sparkbot"];
+
 export function playingSeats(state: GameState): Seat[] {
   return state.seats.filter((seat) => !seat.spectator);
 }
@@ -110,6 +113,36 @@ function answer(state: GameState, playerId: string, hexId: number): "disc" | "cu
   return "cube";
 }
 
+export function freeColor(state: GameState): PlayerColorId {
+  const taken = new Set(playingSeats(state).map((seat) => seat.color));
+  return PLAYER_COLORS.find((color) => !taken.has(color.id))?.id ?? "slate";
+}
+
+export function addRobot(state: GameState) {
+  if (playingSeats(state).length >= MAX_SEATS) throw new RuleError("Every seat is taken");
+  const number = ROBOT_NAMES.findIndex((_, i) => !state.seats.some((seat) => seat.id === `robot-${i}`));
+  if (number < 0) throw new RuleError("Every robot is already here");
+  state.seats.push({
+    id: `robot-${number}`,
+    // No token hashes to this, so nobody can sit in for a robot.
+    tokenHash: "robot",
+    nickname: ROBOT_NAMES[number],
+    color: freeColor(state),
+    ready: true,
+    connected: true,
+    spectator: false,
+    robot: true,
+    clue: null,
+  });
+}
+
+/** The robot that has to move now, if any. */
+export function robotUp(state: GameState): Seat | null {
+  if (state.phase !== "setup" && state.phase !== "play" && state.phase !== "penalty") return null;
+  const id = state.phase === "penalty" ? state.penaltyPlayerId : currentPlayerId(state);
+  return state.seats.find((seat) => seat.id === id && seat.robot) ?? null;
+}
+
 export function createLobby(code: string, host: Seat, mode: GameMode): GameState {
   return {
     code,
@@ -156,9 +189,18 @@ export function applyAction(state: GameState, playerId: string, action: ClientAc
     if (next.phase !== "lobby") throw new RuleError("Colors are locked once the search begins");
     if (actor.spectator) throw new RuleError("Spectators have no color");
     if (!PLAYER_COLORS.some((c) => c.id === action.color)) throw new RuleError("Unknown color");
-    const taken = next.seats.some((s) => !s.spectator && s.id !== actor.id && s.color === action.color);
-    if (taken) throw new RuleError("That color is taken");
+    const holder = next.seats.find((s) => !s.spectator && s.id !== actor.id && s.color === action.color);
+    if (holder && !holder.robot) throw new RuleError("That color is taken");
+    if (holder) holder.color = actor.color;
     actor.color = action.color as PlayerColorId;
+    return next;
+  }
+
+  if (action.type === "addRobot" || action.type === "removeRobot") {
+    if (next.phase !== "lobby") throw new RuleError("The game has already started");
+    if (actor.id !== next.hostId) throw new RuleError("Only the host can add or remove robots");
+    if (action.type === "addRobot") addRobot(next);
+    else next.seats = next.seats.filter((seat) => !(seat.robot && seat.id === action.playerId));
     return next;
   }
 
@@ -166,7 +208,7 @@ export function applyAction(state: GameState, playerId: string, action: ClientAc
     if (next.phase !== "lobby") throw new RuleError("The game has already started");
     if (actor.id !== next.hostId) throw new RuleError("Only the host can start");
     const players = playingSeats(next);
-    if (players.length < 3 || players.length > 5) throw new RuleError("Need 3 to 5 players");
+    if (players.length < 3 || players.length > MAX_SEATS) throw new RuleError("Need 3 to 5 players");
     if (players.some((p) => !p.ready)) throw new RuleError("Every player must be ready");
     const puzzle = generatePuzzle(players.length, next.mode, seed);
     next.map = puzzle.map;
