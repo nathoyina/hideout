@@ -2,13 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clueHolds, clueYes, describeClue, hexSummary } from "@/game/clues";
-import type { ClientAction, GameMode, PlayerColorId, PlayerView } from "@/game/types";
+import type { ClientAction, GameMode, PlayerView } from "@/game/types";
 import { PLAYER_COLORS } from "@/game/types";
+import { Button, ButtonGroup, ButtonStack, Choice, Dialog, SwatchButton } from "@/design/ui";
 import { HexBoard } from "./HexBoard";
 import { GuideDialog } from "./MapGuide";
 import { isMuted, playCube, playDisc, playTurn, playWin, setMuted } from "@/lib/sound";
 
 const SESSION_KEY = "hideout-session";
+
+const MODES: { value: GameMode; label: string }[] = [
+  { value: "normal", label: "Normal" },
+  { value: "advanced", label: "Advanced" },
+];
 
 type Session = { code: string; token: string };
 
@@ -272,187 +278,198 @@ export function GameApp() {
 
   if (!session || !view) {
     return (
-      <main className="shell home">
+      <main className="page">
         <header className="hero">
           <p className="eyebrow">3–5 players · hidden clues</p>
           <h1>Hideout</h1>
-          <p className="lede">
+          <p className="muted">
             Each seeker holds one secret about where the creature dens. Ask, mark, and search the shared map until one
             space is left.
           </p>
         </header>
-        <section className="card">
-          <label>
-            Nickname
-            <input value={nickname} maxLength={18} onChange={(e) => setNickname(e.target.value)} placeholder="Your name" />
-          </label>
-          <div className="row">
-            <button type="button" className={mode === "normal" ? "chip on" : "chip"} onClick={() => setMode("normal")}>
-              Normal
-            </button>
-            <button type="button" className={mode === "advanced" ? "chip on" : "chip"} onClick={() => setMode("advanced")}>
-              Advanced
-            </button>
+        <section className="card stack-section">
+          <div className="stack">
+            <label className="field">
+              Nickname
+              <input
+                className="input"
+                value={nickname}
+                maxLength={18}
+                onChange={(e) => setNickname(e.target.value)}
+                placeholder="Your name"
+              />
+            </label>
+            <Choice label="Game mode" value={mode} options={MODES} onChange={setMode} />
+            <Button variant="primary" block onClick={create} disabled={busy !== null}>
+              {busy === "create" ? "Creating…" : "Create a room"}
+            </Button>
           </div>
-          <button type="button" className="primary" onClick={create} disabled={busy !== null}>
-            {busy === "create" ? "Creating…" : "Create a room"}
-          </button>
-          <label>
-            Room code
-            <input
-              value={codeInput}
-              maxLength={4}
-              onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-              placeholder="ABCD"
-            />
-          </label>
-          <div className="row">
-            <button type="button" onClick={() => join(false)} disabled={busy !== null}>
-              {busy === "join" ? "Joining…" : "Join"}
-            </button>
-            <button type="button" className="ghost" onClick={() => join(true)} disabled={busy !== null}>
-              {busy === "watch" ? "Watching…" : "Watch"}
-            </button>
+          <hr className="divider" />
+          <div className="stack">
+            <label className="field">
+              Room code
+              <input
+                className="input"
+                value={codeInput}
+                maxLength={4}
+                onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                placeholder="ABCD"
+              />
+            </label>
+            <ButtonGroup fill>
+              <Button onClick={() => join(false)} disabled={busy !== null}>
+                {busy === "join" ? "Joining…" : "Join"}
+              </Button>
+              <Button variant="ghost" onClick={() => join(true)} disabled={busy !== null}>
+                {busy === "watch" ? "Watching…" : "Watch"}
+              </Button>
+            </ButtonGroup>
+            {resume && (
+              <Button
+                block
+                onClick={() => {
+                  saveSession(resume);
+                  setSession(resume);
+                  setResume(null);
+                }}
+              >
+                Resume room {resume.code}
+              </Button>
+            )}
           </div>
-          {resume && (
-            <button
-              type="button"
-              onClick={() => {
-                saveSession(resume);
-                setSession(resume);
-                setResume(null);
-              }}
-            >
-              Resume room {resume.code}
-            </button>
-          )}
-          <button type="button" className="ghost" onClick={() => setHowto(true)}>
-            How to play
-          </button>
-          <button type="button" className="ghost" onClick={() => setGuide(true)}>
-            Map guide
-          </button>
-          {error && <p className="error">{error}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
           {session && !view && <p className="muted">Rejoining {session.code}…</p>}
         </section>
+        <ButtonGroup fill>
+          <Button variant="ghost" onClick={() => setHowto(true)}>
+            How to play
+          </Button>
+          <Button variant="ghost" onClick={() => setGuide(true)}>
+            Map guide
+          </Button>
+        </ButtonGroup>
         {howto && <HowTo onClose={() => setHowto(false)} />}
         {guide && <GuideDialog onClose={() => setGuide(false)} />}
       </main>
     );
   }
 
+  const me = view.players.find((p) => p.id === view.you.id);
   const seated = view.players.filter((p) => !p.spectator);
+  const activeId =
+    view.phase === "finished" ? null : view.phase === "penalty" ? view.penaltyPlayerId : view.turnPlayerId;
   const turnName = view.players.find((p) => p.id === view.turnPlayerId)?.nickname;
   const selectedHex = selected !== null ? view.map?.hexes[selected] : null;
   const share = typeof window !== "undefined" ? `${window.location.origin}/?room=${view.code}` : "";
 
   return (
-    <main className="shell game">
+    <main className={view.phase === "lobby" ? "game-lobby" : "game"}>
       <header className="topbar">
         <div>
           <strong>Hideout</strong>
           <span className="code">{view.code}</span>
         </div>
-        <div className="top-actions">
-          <button type="button" className="ghost" onClick={() => setMutedState((m) => !m)}>
+        {view.phase !== "lobby" && (
+          <PlayerKey players={seated} youId={view.you.id} activeId={activeId} />
+        )}
+        <ButtonGroup label="Game menu">
+          <Button size="sm" variant="ghost" onClick={() => setMutedState((m) => !m)}>
             {muted || isMuted() ? "Sound off" : "Sound on"}
-          </button>
-          <button type="button" className="ghost" onClick={() => setHowto(true)}>
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setHowto(true)}>
             Rules
-          </button>
-          <button type="button" className="ghost" onClick={() => setGuide(true)}>
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setGuide(true)}>
             Guide
-          </button>
-          <button type="button" className="ghost" onClick={leave}>
+          </Button>
+          <Button size="sm" variant="ghost" onClick={leave}>
             Leave
-          </button>
-        </div>
+          </Button>
+        </ButtonGroup>
       </header>
 
       {view.phase === "lobby" ? (
         <section className="card lobby">
-          <h2>Room {view.code}</h2>
-          <p className="muted">Share this link so friends can join.</p>
-          <button type="button" className={copied ? "copied" : undefined} onClick={() => void copyInvite(share)}>
-            {copied ? "Copied" : "Copy invite link"}
-          </button>
-          {view.you.id === view.players.find((p) => p.isHost)?.id && (
-            <div className="row">
-              <button type="button" className={view.mode === "normal" ? "chip on" : "chip"} onClick={() => act({ type: "mode", mode: "normal" })}>
-                Normal
-              </button>
-              <button
-                type="button"
-                className={view.mode === "advanced" ? "chip on" : "chip"}
-                onClick={() => act({ type: "mode", mode: "advanced" })}
-              >
-                Advanced
-              </button>
+          <div className="stack">
+            <div>
+              <h2>Room {view.code}</h2>
+              <p className="muted">Share this link so friends can join.</p>
             </div>
-          )}
-          <ul className="seat-list">
-            {view.players.map((player) => (
-              <li key={player.id}>
-                <span className="swatch" style={{ background: PLAYER_COLORS.find((c) => c.id === player.color)?.hex }} />
-                <span>
-                  {player.nickname}
-                  {player.isHost ? " · host" : ""}
-                  {player.spectator ? " · watching" : ""}
-                  {player.id === view.you.id ? " · you" : ""}
-                </span>
-                <span>{player.spectator ? "" : player.ready ? "Ready" : "Waiting"}</span>
-              </li>
-            ))}
-          </ul>
-          {!view.you.spectator && (
-            <div className="row wrap">
-              {PLAYER_COLORS.map((color) => (
-                <button
-                  key={color.id}
-                  type="button"
-                  className="swatch-btn"
-                  style={{ background: color.hex }}
-                  aria-label={color.label}
-                  onClick={() => act({ type: "color", color: color.id as PlayerColorId })}
-                />
+            <Button block done={copied} onClick={() => void copyInvite(share)}>
+              {copied ? "Copied" : "Copy invite link"}
+            </Button>
+            {me?.isHost && (
+              <Choice label="Game mode" value={view.mode} options={MODES} onChange={(next) => void act({ type: "mode", mode: next })} />
+            )}
+          </div>
+          <div className="stack">
+            <ul className="seat-list">
+              {view.players.map((player) => (
+                <li key={player.id}>
+                  <span className="swatch" style={{ background: PLAYER_COLORS.find((c) => c.id === player.color)?.hex }} />
+                  <span>
+                    {player.nickname}
+                    {player.isHost ? " · host" : ""}
+                    {player.spectator ? " · watching" : ""}
+                    {player.id === view.you.id ? " · you" : ""}
+                  </span>
+                  <span className="seat-state">{player.spectator ? "" : player.ready ? "Ready" : "Waiting"}</span>
+                </li>
               ))}
-            </div>
-          )}
-          {!view.you.spectator && (
-            <button
-              type="button"
-              className="primary"
-              onClick={() => act({ type: "ready", ready: !view.players.find((p) => p.id === view.you.id)?.ready })}
-            >
-              {view.players.find((p) => p.id === view.you.id)?.ready ? "Not ready" : "Ready"}
-            </button>
-          )}
-          {view.players.find((p) => p.id === view.you.id)?.isHost && (
-            <button
-              type="button"
-              className="primary"
-              onClick={() => act({ type: "start" })}
-              disabled={seated.length < 3 || seated.some((p) => !p.ready)}
-            >
-              Start search
-            </button>
-          )}
-          <p className="muted">{seated.length} of 3–5 seekers seated.</p>
-          <p className="muted">
-            {seated.length < 3
-              ? `Need ${3 - seated.length} more ${3 - seated.length === 1 ? "seeker" : "seekers"} before the search can start.`
-              : seated.some((p) => !p.ready)
-                ? "Everyone taps Ready. Then the host starts the search."
-                : view.players.find((p) => p.id === view.you.id)?.isHost
-                  ? "Everyone is ready. Start the search to deal clues and open the map."
-                  : "Everyone is ready. Waiting for the host to start the search."}
-          </p>
-          <p className="muted">First move after the start: each seeker places two cubes on spaces their own clue rules out.</p>
-          {error && <p className="error">{error}</p>}
+            </ul>
+            {!view.you.spectator && (
+              <ButtonGroup label="Your color">
+                {PLAYER_COLORS.map((color) => (
+                  <SwatchButton
+                    key={color.id}
+                    color={color.hex}
+                    label={color.label}
+                    pressed={me?.color === color.id}
+                    onClick={() => void act({ type: "color", color: color.id })}
+                  />
+                ))}
+              </ButtonGroup>
+            )}
+          </div>
+          <div className="stack">
+            {!view.you.spectator && (
+              <ButtonStack>
+                <Button
+                  block
+                  variant={me?.ready ? "secondary" : "primary"}
+                  onClick={() => act({ type: "ready", ready: !me?.ready })}
+                >
+                  {me?.ready ? "Not ready" : "Ready"}
+                </Button>
+                {me?.isHost && (
+                  <Button
+                    block
+                    variant={me.ready ? "primary" : "secondary"}
+                    onClick={() => act({ type: "start" })}
+                    disabled={seated.length < 3 || seated.some((p) => !p.ready)}
+                  >
+                    Start search
+                  </Button>
+                )}
+              </ButtonStack>
+            )}
+            <p className="muted">{seated.length} of 3–5 seekers seated.</p>
+            <p className="muted">
+              {seated.length < 3
+                ? `Need ${3 - seated.length} more ${3 - seated.length === 1 ? "seeker" : "seekers"} before the search can start.`
+                : seated.some((p) => !p.ready)
+                  ? "Everyone taps Ready. Then the host starts the search."
+                  : me?.isHost
+                    ? "Everyone is ready. Start the search to deal clues and open the map."
+                    : "Everyone is ready. Waiting for the host to start the search."}
+            </p>
+            <p className="muted">First move after the start: each seeker places two cubes on spaces their own clue rules out, one per turn.</p>
+            {error && <p className="error" role="alert">{error}</p>}
+          </div>
         </section>
       ) : (
         <>
-          <div className="status">
+          <div className="status" role="status">
             {view.phase === "finished"
               ? `${view.players.find((p) => p.id === view.winnerId)?.nickname ?? "Someone"} found the hideout.`
               : view.phase === "setup"
@@ -481,7 +498,7 @@ export function GameApp() {
             />
           )}
           <section className="dock">
-            <p className="hexinfo">
+            <p>
               {selectedHex
                 ? hexSummary(selectedHex)
                 : view.phase === "setup" && myTurn
@@ -496,9 +513,8 @@ export function GameApp() {
               <div className="clue">
                 <div className="clue-head">
                   <strong>Your clue</strong>
-                  <button
-                    type="button"
-                    className="chip"
+                  <Button
+                    size="sm"
                     onClick={() =>
                       setShadeOn((v) => {
                         sessionStorage.setItem("hideout-shade", v ? "0" : "1");
@@ -507,7 +523,7 @@ export function GameApp() {
                     }
                   >
                     {shadeOn ? "Hide shading" : "Shade ruled-out spaces"}
-                  </button>
+                  </Button>
                 </div>
                 <p className="clue-main">{describeClue(view.you.clue)}</p>
                 {shadeOn && <p className="muted">Shaded spaces are the ones your clue rules out.</p>}
@@ -515,43 +531,32 @@ export function GameApp() {
             )}
             {view.you.spectator && <p className="muted">You are watching. Clues stay hidden until the end.</p>}
             {myTurn && view.phase === "play" && (
-              <div className="row wrap">
-                <button
-                  type="button"
-                  className={intent === "ask" ? "chip on" : "chip"}
-                  onClick={() => {
-                    setIntent("ask");
-                    setPendingSearch(null);
-                  }}
-                >
-                  Ask
-                </button>
-                <button
-                  type="button"
-                  className={intent === "search" ? "chip on" : "chip"}
-                  onClick={() => {
-                    setIntent("search");
-                    setAskTarget(null);
-                  }}
-                >
-                  Search
-                </button>
-              </div>
+              <Choice
+                label="Your move"
+                value={intent}
+                options={[
+                  { value: "ask", label: "Ask" },
+                  { value: "search", label: "Search" },
+                ]}
+                onChange={(next) => {
+                  setIntent(next);
+                  setPendingSearch(null);
+                  setAskTarget(null);
+                }}
+              />
             )}
             {intent === "ask" && myTurn && (
-              <div className="row wrap">
-                {seated
-                  .filter((p) => p.id !== view.you.id)
-                  .map((player) => (
-                    <button
-                      key={player.id}
-                      type="button"
-                      className={askTarget === player.id ? "chip on" : "chip"}
-                      onClick={() => setAskTarget(player.id)}
-                    >
-                      Ask {player.nickname}
-                    </button>
-                  ))}
+              <div className="stack">
+                <ButtonGroup label="Who to ask">
+                  {seated
+                    .filter((p) => p.id !== view.you.id)
+                    .map((player) => (
+                      <Button key={player.id} pressed={askTarget === player.id} onClick={() => setAskTarget(player.id)}>
+                        <span className="swatch swatch-sm" style={{ background: PLAYER_COLORS.find((c) => c.id === player.color)?.hex }} />
+                        Ask {player.nickname}
+                      </Button>
+                    ))}
+                </ButtonGroup>
                 <p className="muted">Then tap a space with no cube.</p>
               </div>
             )}
@@ -559,7 +564,7 @@ export function GameApp() {
             {pendingSearch !== null && <p className="muted">You already have a disc there. Tap another space for the new disc.</p>}
             {view.phase === "setup" && myTurn && (
               <p className="hint">
-                First move: tap one of the glowing spaces. Those are spaces your clue rules out. You place two cubes, then the next seeker does the same.
+                First move: tap one of the glowing spaces. Those are spaces your clue rules out. Place one cube, then the turn passes. Everyone places two in all.
               </p>
             )}
             {view.phase === "setup" && !myTurn && !view.you.spectator && (
@@ -571,21 +576,21 @@ export function GameApp() {
             {myTurn && view.phase === "play" && !intent && (
               <p className="hint">Your turn: tap Ask and choose a seeker, or tap Search and pick a space your clue allows.</p>
             )}
-            {error && <p className="error">{error}</p>}
+            {error && <p className="error" role="alert">{error}</p>}
             {view.reveal && (
-              <section className="card reveal">
+              <section className="card">
                 <h2>The hideout</h2>
                 <p>Every clue, now in the open:</p>
-                <ul>
+                <ul className="stack">
                   {view.reveal.clues.map((clue) => (
                     <li key={clue.playerId}>
                       <strong>{clue.nickname}.</strong> {clue.clueText}
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="primary" onClick={leave}>
+                <Button variant="primary" block onClick={leave}>
                   Back to home
-                </button>
+                </Button>
               </section>
             )}
             {view.log.length > 0 && (
@@ -613,29 +618,42 @@ export function GameApp() {
   );
 }
 
+/** Which color belongs to which player. The outlined one is up now. */
+function PlayerKey({
+  players,
+  youId,
+  activeId,
+}: {
+  players: PlayerView["players"];
+  youId: string;
+  activeId: string | null;
+}) {
+  return (
+    <ul className="player-key" aria-label="Player colors">
+      {players.map((player) => (
+        <li key={player.id} aria-current={player.id === activeId || undefined}>
+          <span className="swatch swatch-sm" style={{ background: PLAYER_COLORS.find((c) => c.id === player.color)?.hex }} />
+          <span className="player-name">{player.nickname}</span>
+          {player.id === youId && <span className="muted">you</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function HowTo({ onClose }: { onClose: () => void }) {
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="howto-title" onClick={onClose}>
-      <div className="card" onClick={(event) => event.stopPropagation()}>
-        <div className="modal-head">
-          <h2 id="howto-title">How to play</h2>
-          <button type="button" className="modal-x" aria-label="Close rules" onClick={onClose}>
-            ×
-          </button>
-        </div>
-        <p>Hideout is for 3 to 5 seekers. The map is six tiles of forest, desert, water, mountain, and swamp, with bear and cougar ranges and a few standing stones and abandoned shacks.</p>
-        <p>Each seeker gets one private clue. Together the clues name exactly one space: the hideout. No single clue, and no smaller group of clues, is enough on its own.</p>
-        <p>A disc means “this space could still be the hideout, by my clue.” A cube means “my clue rules this space out.” Only one cube fits on a space. You cannot ask about, search, or mark a space that already has a cube.</p>
-        <p>At the start, each seeker places two cubes on spaces their own clue rules out.</p>
-        <p>On your turn, either ask one other seeker about any open space, or search a space your own clue allows. Answers are marked automatically and honestly.</p>
-        <p>If your question or search makes someone place a cube, you must place one of your own cubes too. A search wins only when every other seeker can mark the space with a disc.</p>
-        <p>Normal mode uses positive clues and three colours of each structure: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, black.</p>
-        <p>Shade ruled-out spaces to dim the spaces your clue says cannot be the hideout.</p>
-        <p>Open Map guide for pictures of each sign: a dark purple hex is swamp, a dashed outline is bear territory, an upright block is a standing stone, and a triangle is an abandoned shack.</p>
-        <button type="button" className="primary" onClick={onClose}>
-          Close
-        </button>
-      </div>
-    </div>
+    <Dialog title="How to play" closeLabel="Close rules" onClose={onClose}>
+      <p>Hideout is for 3 to 5 seekers. The map is six tiles of forest, desert, water, mountain, and swamp, with bear and cougar ranges and a few standing stones and abandoned shacks.</p>
+      <p>Each seeker gets one private clue. Together the clues name exactly one space: the hideout. No single clue, and no smaller group of clues, is enough on its own.</p>
+      <p>A disc means “this space could still be the hideout, by my clue.” A cube means “my clue rules this space out.” Only one cube fits on a space. You cannot ask about, search, or mark a space that already has a cube.</p>
+      <p>At the start, each seeker places two cubes on spaces their own clue rules out, one per turn.</p>
+      <p>On your turn, either ask one other seeker about any open space, or search a space your own clue allows. Answers are marked automatically and honestly.</p>
+      <p>If your question or search makes someone place a cube, you must place one of your own cubes too. A search wins only when every other seeker can mark the space with a disc.</p>
+      <p>Normal mode uses positive clues and three colours of each structure: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, black.</p>
+      <p>Shade ruled-out spaces to dim the spaces your clue says cannot be the hideout.</p>
+      <p>Open Map guide for pictures of each sign: a dark purple hex is swamp, a dashed outline is bear territory, an upright block is a standing stone, and a small house is an abandoned shack.</p>
+      <p>Drag to move the map and scroll or pinch to zoom. To turn it, drag with the right mouse button or twist with two fingers. Top view looks straight down, and Fit brings the whole map back.</p>
+    </Dialog>
   );
 }
