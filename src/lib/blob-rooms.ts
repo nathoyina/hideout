@@ -1,6 +1,7 @@
 import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
 import { RuleError } from "@/game/engine";
 import type { GameState } from "@/game/types";
+import { matchEtag } from "@/lib/blob-etag";
 
 export type StoredRoom = { state: GameState; etag: string };
 
@@ -55,7 +56,7 @@ export async function updateBlobRoom(state: GameState, etag: string): Promise<vo
       contentType: "application/json",
       cacheControlMaxAge: 0,
       ttlDays: 2,
-      ifMatch: etag,
+      ifMatch: matchEtag(etag),
     });
   } catch (error) {
     if (error instanceof BlobPreconditionFailedError) {

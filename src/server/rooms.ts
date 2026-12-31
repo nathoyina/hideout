@@ -144,26 +144,34 @@ export async function joinRoom(
   return withLock(async () => {
     const code = cleanCode(codeRaw);
     const nickname = cleanNickname(nicknameRaw);
-    const loaded = await load(code);
-    const state = loaded.state;
-    const expected = state.version;
-    const players = state.seats.filter((s) => !s.spectator);
-    const asSpectator = spectator || state.phase !== "lobby" || players.length >= 5;
-    if (!asSpectator && state.phase !== "lobby") throw new RuleError("That search has already started");
-    const token = newToken();
-    const seat: Seat = {
-      id: randomUUID(),
-      tokenHash: hashToken(token),
-      nickname,
-      color: freeColor(state),
-      ready: false,
-      connected: true,
-      spectator: asSpectator,
-      clue: null,
-    };
-    state.seats.push(seat);
-    await save(state, expected, loaded.etag);
-    return { token, view: viewFor(state, seat.id) };
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const loaded = await load(code);
+      const state = loaded.state;
+      const expected = state.version;
+      const players = state.seats.filter((s) => !s.spectator);
+      const asSpectator = spectator || state.phase !== "lobby" || players.length >= 5;
+      if (!asSpectator && state.phase !== "lobby") throw new RuleError("That search has already started");
+      const token = newToken();
+      const seat: Seat = {
+        id: randomUUID(),
+        tokenHash: hashToken(token),
+        nickname,
+        color: freeColor(state),
+        ready: false,
+        connected: true,
+        spectator: asSpectator,
+        clue: null,
+      };
+      state.seats.push(seat);
+      try {
+        await save(state, expected, loaded.etag);
+        return { token, view: viewFor(state, seat.id) };
+      } catch (error) {
+        const conflict = error instanceof RuleError && error.message === "The room changed. Try again.";
+        if (!conflict || attempt === 3) throw error;
+      }
+    }
+    throw new RuleError("The room changed. Try again.");
   });
 }
 
@@ -177,13 +185,21 @@ export async function readRoom(codeRaw: string, token: string): Promise<PlayerVi
 export async function actRoom(codeRaw: string, token: string, action: ClientAction): Promise<PlayerView> {
   return withLock(async () => {
     const code = cleanCode(codeRaw);
-    const loaded = await load(code);
-    const state = loaded.state;
-    const expected = state.version;
-    const seat = seatForToken(state, token);
-    const next = applyAction(state, seat.id, action);
-    await save(next, expected, loaded.etag);
-    return viewFor(next, seat.id);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const loaded = await load(code);
+      const state = loaded.state;
+      const expected = state.version;
+      const seat = seatForToken(state, token);
+      const next = applyAction(state, seat.id, action);
+      try {
+        await save(next, expected, loaded.etag);
+        return viewFor(next, seat.id);
+      } catch (error) {
+        const conflict = error instanceof RuleError && error.message === "The room changed. Try again.";
+        if (!conflict || attempt === 3) throw error;
+      }
+    }
+    throw new RuleError("The room changed. Try again.");
   });
 }
 
