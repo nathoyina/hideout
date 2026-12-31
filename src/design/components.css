@@ -88,7 +88,7 @@
   gap: var(--gap-inline);
 }
 
-.btn-group-fill > .btn { flex: 1 1 0; }
+.btn-group-fill > .btn { flex: 1 1 0; white-space: nowrap; }
 
 .btn-stack {
   display: grid;

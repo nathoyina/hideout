@@ -19,6 +19,7 @@ Open http://127.0.0.1:43123. Create a room, share the link, and have each friend
 - Normal mode uses positive clues. Structures are white, green, or blue. Advanced mode also uses “the hideout is not…” clues and black structures.
 - A disc means a clue still allows that space. A cube means a clue rules it out.
 - On a turn, ask another player about a space, or search a space your own clue allows.
+- **Clues** in the game menu lists every clue the current mode can deal, grouped by type.
 - The server marks every answer from the private clues, so nobody can mis-mark a space.
 
 ## Design system
