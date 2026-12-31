@@ -204,6 +204,29 @@ export function applyAction(state: GameState, playerId: string, action: ClientAc
     return next;
   }
 
+  if (action.type === "rematch") {
+    if (next.phase !== "finished") throw new RuleError("The search is still going");
+    if (actor.id !== next.hostId) throw new RuleError("Only the host can start another search");
+    next.phase = "lobby";
+    next.map = null;
+    next.habitatId = null;
+    next.startSeat = 0;
+    next.turnIndex = 0;
+    next.setupPlaced = 0;
+    next.cubes = {};
+    next.discs = {};
+    next.penaltyPlayerId = null;
+    next.winnerId = null;
+    next.log = [];
+    next.nextLogId = 1;
+    for (const seat of next.seats) {
+      seat.clue = null;
+      seat.ready = seat.robot === true;
+    }
+    log(next, "The room is ready for another search.");
+    return next;
+  }
+
   if (action.type === "start") {
     if (next.phase !== "lobby") throw new RuleError("The game has already started");
     if (actor.id !== next.hostId) throw new RuleError("Only the host can start");

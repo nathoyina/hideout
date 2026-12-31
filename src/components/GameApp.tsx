@@ -135,6 +135,14 @@ export function GameApp() {
     else if (view.turnPlayerId === view.you.id && before.turnPlayerId !== view.you.id) playTurn();
   }, [view]);
 
+  useEffect(() => {
+    if (view?.phase !== "lobby") return;
+    setSelected(null);
+    setIntent(null);
+    setAskTarget(null);
+    setPendingSearch(null);
+  }, [view?.phase]);
+
   const shade = useMemo(() => {
     if (!shadeOn || !view?.map || !view.you.clue) return null;
     const allowed = clueYes(view.map, view.you.clue);
@@ -644,7 +652,14 @@ export function GameApp() {
                     </li>
                   ))}
                 </ul>
-                <Button variant="primary" block onClick={leave}>
+                {me?.isHost ? (
+                  <Button variant="primary" block onClick={() => void act({ type: "rematch" })}>
+                    Play again
+                  </Button>
+                ) : (
+                  <p className="muted">Waiting for the host to start another search.</p>
+                )}
+                <Button block onClick={leave}>
                   Back to home
                 </Button>
               </section>
@@ -708,6 +723,7 @@ function HowTo({ onClose }: { onClose: () => void }) {
       <p>At the start, each seeker places two cubes on spaces their own clue rules out, one per turn.</p>
       <p>On your turn, either ask one other seeker about any open space, or search a space your own clue allows. Answers are marked automatically and honestly.</p>
       <p>Play with robots starts a room with two robots. They place pieces, ask, and search by themselves, and they only know their own clue. The host can add or remove robots before the search starts.</p>
+      <p>After someone finds the hideout, the host can tap Play again. The same room returns to the lobby so everyone can ready up for another search.</p>
       <p>If your question or search makes someone place a cube, you must place one of your own cubes too. A search wins only when every other seeker can mark the space with a disc.</p>
       <p>Normal mode uses positive clues and three colours of each structure: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, black.</p>
       <p>Open Clues for every clue a seeker could be holding, grouped by type.</p>

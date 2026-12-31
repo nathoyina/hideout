@@ -152,6 +152,7 @@ export type ClientAction =
   | { type: "addRobot" }
   | { type: "removeRobot"; playerId: string }
   | { type: "start" }
+  | { type: "rematch" }
   | { type: "setupCube"; hexId: number }
   | { type: "question"; hexId: number; targetId: string }
   | { type: "search"; hexId: number; discHexId?: number }

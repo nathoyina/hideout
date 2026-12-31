@@ -47,6 +47,9 @@ describe("robots", () => {
     const state = robotGame(players, mode, seed);
     expect(state.phase).toBe("finished");
     expect(state.winnerId).toBeTruthy();
+    const again = applyAction(state, "host", { type: "rematch" });
+    expect(again.phase).toBe("lobby");
+    expect(again.seats.every((seat) => seat.ready && seat.clue === null)).toBe(true);
   });
 
   it("only read what a person in that seat could see", () => {
