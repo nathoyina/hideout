@@ -174,7 +174,7 @@ describe("rules engine", () => {
     expect(view.reveal?.clues).toHaveLength(3);
   });
 
-  it("lets the host return a finished room to the lobby for another search", () => {
+  it("lets a seeker return a finished room to the lobby for another search", () => {
     let state = finishSetup(startGame(3, 37));
     if (state.cubes[state.habitatId!] !== undefined) state = finishSetup(startGame(3, 38));
     const hideout = state.habitatId!;
@@ -191,9 +191,9 @@ describe("rules engine", () => {
       spectator: true,
       clue: null,
     });
-    expect(() => applyAction(state, "p1", { type: "rematch" })).toThrow(/host/);
+    expect(() => applyAction(state, "watch", { type: "rematch" })).toThrow(/Spectators/);
     expect(() => applyAction(lobbyWith(3), "p0", { type: "rematch" })).toThrow(/still going/);
-    state = applyAction(state, "p0", { type: "rematch" });
+    state = applyAction(state, "p1", { type: "rematch" });
     expect(state.phase).toBe("lobby");
     expect(state.map).toBeNull();
     expect(state.habitatId).toBeNull();

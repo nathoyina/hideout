@@ -111,6 +111,12 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-lg); }
   background: var(--color-surface-raised);
 }
 
+.finished-actions {
+  display: grid;
+  gap: var(--gap-inline);
+  margin-top: var(--space-2);
+}
+
 /* Map */
 .board-wrap {
   position: relative;

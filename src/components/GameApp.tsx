@@ -547,6 +547,20 @@ export function GameApp() {
                   : myTurn
                     ? "Your turn — ask or search."
                     : `${turnName ?? "Someone"} is thinking.`}
+            {view.phase === "finished" && (
+              <div className="finished-actions">
+                {view.you.spectator ? (
+                  <p className="muted">Waiting for a seeker to start another search.</p>
+                ) : (
+                  <Button variant="primary" block onClick={() => void act({ type: "rematch" })}>
+                    Play again
+                  </Button>
+                )}
+                <Button block onClick={leave}>
+                  Back to home
+                </Button>
+              </div>
+            )}
           </div>
           {view.map && (
             <HexBoard
@@ -652,16 +666,6 @@ export function GameApp() {
                     </li>
                   ))}
                 </ul>
-                {me?.isHost ? (
-                  <Button variant="primary" block onClick={() => void act({ type: "rematch" })}>
-                    Play again
-                  </Button>
-                ) : (
-                  <p className="muted">Waiting for the host to start another search.</p>
-                )}
-                <Button block onClick={leave}>
-                  Back to home
-                </Button>
               </section>
             )}
             {view.log.length > 0 && (
@@ -723,7 +727,7 @@ function HowTo({ onClose }: { onClose: () => void }) {
       <p>At the start, each seeker places two cubes on spaces their own clue rules out, one per turn.</p>
       <p>On your turn, either ask one other seeker about any open space, or search a space your own clue allows. Answers are marked automatically and honestly.</p>
       <p>Play with robots starts a room with two robots. They place pieces, ask, and search by themselves, and they only know their own clue. The host can add or remove robots before the search starts.</p>
-      <p>After someone finds the hideout, the host can tap Play again. The same room returns to the lobby so everyone can ready up for another search.</p>
+      <p>After someone finds the hideout, any seeker can tap Play again. The same room returns to the lobby so everyone can ready up for another search.</p>
       <p>If your question or search makes someone place a cube, you must place one of your own cubes too. A search wins only when every other seeker can mark the space with a disc.</p>
       <p>Normal mode uses positive clues and three colours of each structure: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, black.</p>
       <p>Open Clues for every clue a seeker could be holding, grouped by type.</p>

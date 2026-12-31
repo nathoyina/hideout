@@ -206,7 +206,7 @@ export function applyAction(state: GameState, playerId: string, action: ClientAc
 
   if (action.type === "rematch") {
     if (next.phase !== "finished") throw new RuleError("The search is still going");
-    if (actor.id !== next.hostId) throw new RuleError("Only the host can start another search");
+    if (actor.spectator) throw new RuleError("Spectators cannot start another search");
     next.phase = "lobby";
     next.map = null;
     next.habitatId = null;
