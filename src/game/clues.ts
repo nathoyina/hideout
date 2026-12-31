@@ -117,15 +117,6 @@ function describePositive(clue: Clue): string {
   }
 }
 
-export function explainClue(clue: Clue): string {
-  const yes = clue.negated
-    ? "A disc means the space is outside that area. A cube means the space falls inside it, so the hideout cannot be there."
-    : "A disc means the space is inside that area. A cube means it is outside, so the hideout cannot be there.";
-  const distance =
-    "Distance counts the space itself as zero, so “within one space” includes the named spaces and every space touching them.";
-  return `${describeClue(clue)} ${yes} ${distance}`;
-}
-
 export function terrainName(terrain: Terrain): string {
   return TERRAIN_LABEL[terrain];
 }

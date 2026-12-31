@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { clueHolds, clueYes, explainClue, hexSummary } from "@/game/clues";
+import { clueHolds, clueYes, describeClue, hexSummary } from "@/game/clues";
 import type { ClientAction, GameMode, PlayerColorId, PlayerView } from "@/game/types";
 import { PLAYER_COLORS } from "@/game/types";
 import { HexBoard } from "./HexBoard";
@@ -509,7 +509,7 @@ export function GameApp() {
                     {shadeOn ? "Hide shading" : "Shade ruled-out spaces"}
                   </button>
                 </div>
-                <p>{explainClue(view.you.clue)}</p>
+                <p className="clue-main">{describeClue(view.you.clue)}</p>
                 {shadeOn && <p className="muted">Shaded spaces are the ones your clue rules out.</p>}
               </div>
             )}

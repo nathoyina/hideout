@@ -31,6 +31,7 @@ export function MapGuide({ share }: { share?: boolean }) {
   return (
     <div className="guide">
       <p className="muted">These pictures match the signs on the map.</p>
+      <p>Distance counts the space itself as zero, so “within one space” includes the named spaces and every space touching them.</p>
       <h3>Ground</h3>
       <ul className="guide-list">
         {TERRAINS.map((item) => (
