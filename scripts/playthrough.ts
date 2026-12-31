@@ -117,7 +117,7 @@ const spectator = await post(`/api/rooms/${code}`, { nickname: "Dee", spectator:
 if (spectator.view.you.clue) throw new Error("spectator received a clue");
 if (!spectator.view.reveal) throw new Error("spectator should see the reveal after the win");
 
-view = await act(code, host.token, { type: "rematch" });
+view = await act(code, guest.token, { type: "rematch" });
 if (view.phase !== "lobby" || view.reveal || view.map || view.you.clue) {
   throw new Error("rematch did not return the room to the lobby");
 }
