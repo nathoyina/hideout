@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import "@/design/tokens.css";
+import "@/design/components.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
