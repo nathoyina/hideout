@@ -588,15 +588,22 @@ export function GameApp() {
                 </button>
               </section>
             )}
-            <ol className="log">
-              {view.log
-                .slice()
-                .reverse()
-                .slice(0, 8)
-                .map((entry) => (
-                  <li key={entry.id}>{entry.text}</li>
-                ))}
-            </ol>
+            {view.log.length > 0 && (
+              <section className="timeline" aria-label="Move timeline">
+                <p className="timeline-kicker">Latest move:</p>
+                <p className="timeline-latest">{view.log[view.log.length - 1].text}</p>
+                {view.log.length > 1 && (
+                  <ol className="timeline-list">
+                    {view.log
+                      .slice(0, -1)
+                      .reverse()
+                      .map((entry) => (
+                        <li key={entry.id}>{entry.text}</li>
+                      ))}
+                  </ol>
+                )}
+              </section>
+            )}
           </section>
         </>
       )}

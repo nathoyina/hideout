@@ -188,11 +188,48 @@ input {
 .clue-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .clue p, .hexinfo { margin: 6px 0 0; line-height: 1.4; }
 
-.log {
+.timeline {
+  display: grid;
+  gap: 6px;
+}
+
+.timeline-kicker {
   margin: 0;
-  padding-left: 18px;
+  color: var(--brass);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.timeline-latest {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.timeline-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0 0 0 16px;
+  border-left: 2px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+
+.timeline-list li {
+  position: relative;
   color: var(--muted);
   font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.timeline-list li::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 0.4em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brass);
 }
 
 .seat-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
