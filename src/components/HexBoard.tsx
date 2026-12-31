@@ -68,6 +68,7 @@ export function HexBoard({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ x: 0, y: 0, scale: 1 });
+  const [fitted, setFitted] = useState(false);
   const viewRef = useRef(view);
   viewRef.current = view;
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -264,8 +265,16 @@ export function HexBoard({
           })}
         </g>
       </svg>
-      <button type="button" className="fit-btn" onClick={fit}>
-        Fit
+      <button
+        type="button"
+        className={fitted ? "fit-btn copied" : "fit-btn"}
+        onClick={() => {
+          fit();
+          setFitted(true);
+          window.setTimeout(() => setFitted(false), 1200);
+        }}
+      >
+        {fitted ? "Fitted" : "Fit"}
       </button>
     </div>
   );

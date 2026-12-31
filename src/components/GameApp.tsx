@@ -57,7 +57,10 @@ export function GameApp() {
   const [askTarget, setAskTarget] = useState<string | null>(null);
   const [pendingSearch, setPendingSearch] = useState<number | null>(null);
   const [muted, setMutedState] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState<"create" | "join" | "watch" | null>(null);
   const prev = useRef<PlayerView | null>(null);
+  const copiedTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -134,8 +137,26 @@ export function GameApp() {
     return open;
   }, [view]);
 
+  useEffect(() => {
+    return () => {
+      if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
+    };
+  }, []);
+
+  async function copyInvite(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      if (copiedTimer.current !== null) window.clearTimeout(copiedTimer.current);
+      copiedTimer.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setError("Could not copy the invite link");
+    }
+  }
+
   async function create() {
     setError("");
+    setBusy("create");
     try {
       const data = await api<{ token: string; view: PlayerView }>("/api/rooms", {
         method: "POST",
@@ -150,11 +171,14 @@ export function GameApp() {
       window.history.replaceState(null, "", `/?room=${data.view.code}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create a room");
+    } finally {
+      setBusy(null);
     }
   }
 
   async function join(spectator = false) {
     setError("");
+    setBusy(spectator ? "watch" : "join");
     try {
       const code = codeInput.trim().toUpperCase();
       const data = await api<{ token: string; view: PlayerView }>(`/api/rooms/${code}`, {
@@ -170,6 +194,8 @@ export function GameApp() {
       window.history.replaceState(null, "", `/?room=${data.view.code}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not join");
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -261,8 +287,8 @@ export function GameApp() {
               Advanced
             </button>
           </div>
-          <button type="button" className="primary" onClick={create}>
-            Create a room
+          <button type="button" className="primary" onClick={create} disabled={busy !== null}>
+            {busy === "create" ? "Creating…" : "Create a room"}
           </button>
           <label>
             Room code
@@ -274,11 +300,11 @@ export function GameApp() {
             />
           </label>
           <div className="row">
-            <button type="button" onClick={() => join(false)}>
-              Join
+            <button type="button" onClick={() => join(false)} disabled={busy !== null}>
+              {busy === "join" ? "Joining…" : "Join"}
             </button>
-            <button type="button" className="ghost" onClick={() => join(true)}>
-              Watch
+            <button type="button" className="ghost" onClick={() => join(true)} disabled={busy !== null}>
+              {busy === "watch" ? "Watching…" : "Watch"}
             </button>
           </div>
           {resume && (
@@ -333,13 +359,8 @@ export function GameApp() {
         <section className="card lobby">
           <h2>Room {view.code}</h2>
           <p className="muted">Share this link so friends can join.</p>
-          <button
-            type="button"
-            onClick={() => {
-              void navigator.clipboard?.writeText(share);
-            }}
-          >
-            Copy invite link
+          <button type="button" className={copied ? "copied" : undefined} onClick={() => void copyInvite(share)}>
+            {copied ? "Copied" : "Copy invite link"}
           </button>
           {view.you.id === view.players.find((p) => p.isHost)?.id && (
             <div className="row">

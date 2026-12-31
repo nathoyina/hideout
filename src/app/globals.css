@@ -34,6 +34,17 @@ button {
 
 button:disabled { opacity: 0.45; }
 
+button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+  filter: brightness(1.12);
+}
+
+button.copied {
+  background: var(--brass);
+  color: #1c2822;
+  border-color: var(--brass);
+}
+
 .primary {
   background: var(--brass);
   color: #1c2822;
