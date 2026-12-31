@@ -5,6 +5,7 @@ import { clueHolds, clueYes, describeClue, hexSummary } from "@/game/clues";
 import type { ClientAction, GameMode, PlayerView } from "@/game/types";
 import { PLAYER_COLORS } from "@/game/types";
 import { Button, ButtonGroup, ButtonStack, Choice, Dialog, SwatchButton } from "@/design/ui";
+import { ExampleBoard } from "./ExampleBoard";
 import { HexBoard } from "./HexBoard";
 import { ClueListDialog } from "./ClueList";
 import { GuideDialog } from "./MapGuide";
@@ -55,6 +56,7 @@ export function GameApp() {
   const [codeInput, setCodeInput] = useState("");
   const [mode, setMode] = useState<GameMode>("normal");
   const [session, setSession] = useState<Session | null>(null);
+  const [invited, setInvited] = useState(false);
   const [resume, setResume] = useState<Session | null>(null);
   const [view, setView] = useState<PlayerView | null>(null);
   const [error, setError] = useState("");
@@ -75,7 +77,10 @@ export function GameApp() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const room = params.get("room")?.toUpperCase() ?? "";
-    if (room) setCodeInput(room);
+    if (room) {
+      setCodeInput(room);
+      setInvited(true);
+    }
     const stored = loadSession();
     if (stored && room && stored.code !== room) setResume(stored);
     else if (stored && room && stored.code === room && !sessionStorage.getItem(SESSION_KEY)) setResume(stored);
@@ -280,7 +285,7 @@ export function GameApp() {
 
   if (!session || !view) {
     return (
-      <main className="page">
+      <main className={invited ? "page home home-invited" : "page home"}>
         <header className="hero">
           <p className="eyebrow">3–5 players · hidden clues</p>
           <h1>Hideout</h1>
@@ -289,6 +294,7 @@ export function GameApp() {
             space is left.
           </p>
         </header>
+        <ExampleBoard />
         <section className="card stack-section">
           <div className="stack">
             <label className="field">

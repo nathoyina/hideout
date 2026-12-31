@@ -43,6 +43,7 @@ export function FlatBoard({
   highlight,
   habitatId,
   onSelect,
+  still,
 }: {
   map: BoardMap;
   cubes: Record<number, string>;
@@ -52,7 +53,8 @@ export function FlatBoard({
   shade: Set<number> | null;
   highlight: Set<number> | null;
   habitatId: number | null;
-  onSelect: (hexId: number) => void;
+  onSelect?: (hexId: number) => void;
+  still?: boolean;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ x: 0, y: 0, scale: 1 });
@@ -118,7 +120,7 @@ export function FlatBoard({
   }
 
   return (
-    <div className="board-wrap" ref={wrapRef}>
+    <div className={still ? "board-wrap board-still" : "board-wrap"} ref={wrapRef}>
       <svg
         className="board"
         width="100%"
@@ -166,7 +168,7 @@ export function FlatBoard({
           if (pointers.current.size === 0) gesture.current = null;
           if (moved) return;
           const hexId = hitHex(event.clientX, event.clientY);
-          if (hexId !== null) onSelect(hexId);
+          if (hexId !== null) onSelect?.(hexId);
         }}
         onPointerCancel={(event) => {
           pointers.current.delete(event.pointerId);
@@ -261,19 +263,21 @@ export function FlatBoard({
           })}
         </g>
       </svg>
-      <div className="board-tools">
-        <Button
-          size="sm"
-          done={fitted}
-          onClick={() => {
-            fit();
-            setFitted(true);
-            window.setTimeout(() => setFitted(false), 1200);
-          }}
-        >
-          {fitted ? "Fitted" : "Fit"}
-        </Button>
-      </div>
+      {!still && (
+        <div className="board-tools">
+          <Button
+            size="sm"
+            done={fitted}
+            onClick={() => {
+              fit();
+              setFitted(true);
+              window.setTimeout(() => setFitted(false), 1200);
+            }}
+          >
+            {fitted ? "Fitted" : "Fit"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
