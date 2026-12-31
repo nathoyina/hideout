@@ -6,7 +6,7 @@ import type { ClientAction, GameMode, PlayerView } from "@/game/types";
 import { PLAYER_COLORS } from "@/game/types";
 import { Button, ButtonGroup, ButtonStack, Choice, Dialog, SwatchButton } from "@/design/ui";
 import { HexBoard } from "./HexBoard";
-import { ClueListDialog } from "./ClueList";
+import { ClueListDialog, ClueListPanel } from "./ClueList";
 import { GuideDialog } from "./MapGuide";
 import { isMuted, playCube, playDisc, playTurn, playWin, setMuted } from "@/lib/sound";
 
@@ -586,6 +586,7 @@ export function GameApp() {
               <p className="hint">Your turn: tap Ask and choose a seeker, or tap Search and pick a space your clue allows.</p>
             )}
             {error && <p className="error" role="alert">{error}</p>}
+            {!view.reveal && <ClueListPanel mode={view.mode} />}
             {view.reveal && (
               <section className="card">
                 <h2>The hideout</h2>
@@ -661,7 +662,7 @@ function HowTo({ onClose }: { onClose: () => void }) {
       <p>On your turn, either ask one other seeker about any open space, or search a space your own clue allows. Answers are marked automatically and honestly.</p>
       <p>If your question or search makes someone place a cube, you must place one of your own cubes too. A search wins only when every other seeker can mark the space with a disc.</p>
       <p>Normal mode uses positive clues and three colours of each structure: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, black.</p>
-      <p>Open Clues for every clue a seeker could be holding, grouped by type.</p>
+      <p>Open Possible clues, beside the map, for every clue a seeker could be holding, grouped by type.</p>
       <p>Shade ruled-out spaces to dim the spaces your clue says cannot be the hideout.</p>
       <p>Open Map guide for pictures of each sign: a dark purple hex is swamp, a dashed outline is bear territory, an upright block is a standing stone, and a small house is an abandoned shack.</p>
       <p>Drag to move the map and scroll or pinch to zoom. To turn it, drag with the right mouse button or twist with two fingers. Top view looks straight down, and Fit brings the whole map back.</p>

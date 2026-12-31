@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { Dialog } from "@/design/ui";
 import { clueGroups } from "@/game/clues";
 import type { GameMode } from "@/game/types";
 
-export function ClueListDialog({ mode, onClose }: { mode: GameMode; onClose: () => void }) {
+const OPEN_KEY = "hideout-clue-list";
+
+function ClueList({ mode }: { mode: GameMode }) {
   return (
-    <Dialog title="Possible clues" closeLabel="Close possible clues" onClose={onClose}>
+    <>
       <p className="muted">
         Every clue in {mode === "advanced" ? "Advanced" : "Normal"} mode. Each seeker holds a different one.
       </p>
@@ -24,9 +27,38 @@ export function ClueListDialog({ mode, onClose }: { mode: GameMode; onClose: () 
           </ul>
         </section>
       ))}
+    </>
+  );
+}
+
+export function ClueListDialog({ mode, onClose }: { mode: GameMode; onClose: () => void }) {
+  return (
+    <Dialog title="Possible clues" closeLabel="Close possible clues" onClose={onClose}>
+      <ClueList mode={mode} />
       {mode === "normal" && (
         <p className="muted">Advanced mode adds black structures and a “not” version of every clue.</p>
       )}
     </Dialog>
+  );
+}
+
+/** The same list inside the play panel, so it can stay open beside the map. */
+export function ClueListPanel({ mode }: { mode: GameMode }) {
+  const [open, setOpen] = useState(() => sessionStorage.getItem(OPEN_KEY) === "1");
+  return (
+    <details
+      className="clue-panel"
+      open={open}
+      onToggle={(event) => {
+        const next = event.currentTarget.open;
+        setOpen(next);
+        sessionStorage.setItem(OPEN_KEY, next ? "1" : "0");
+      }}
+    >
+      <summary>Possible clues</summary>
+      <div className="clue-panel-body">
+        <ClueList mode={mode} />
+      </div>
+    </details>
   );
 }
