@@ -2,7 +2,7 @@
 
 Hideout is an online deduction game for 3 to 5 friends. Each player holds one private clue about where a creature dens. Together the clues name a single space on a shared hex map. Ask, mark, and search until someone finds it.
 
-This is an original game. It uses hidden-clue deduction on a modular hex map. It is not affiliated with any published board game.
+This game is referenced from Cryptid. It uses hidden-clue deduction on a modular hex map.
 
 ## Play
 
