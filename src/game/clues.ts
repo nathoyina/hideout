@@ -92,29 +92,46 @@ export function clueHolds(map: BoardMap, clue: Clue, hexId: number): boolean {
   return clueYes(map, clue).has(hexId);
 }
 
+const CLUE_LEADS = ["on", "within one space of", "within two spaces of", "within three spaces of"] as const;
+type ClueLead = (typeof CLUE_LEADS)[number];
+
+const LEAD_BY_KIND: Record<Clue["kind"], ClueLead> = {
+  terrainPair: "on",
+  nearTerrain: "within one space of",
+  nearEitherTerritory: "within one space of",
+  nearStructureKind: "within two spaces of",
+  nearTerritory: "within two spaces of",
+  nearStructureColor: "within three spaces of",
+};
+
 export function describeClue(clue: Clue): string {
-  const body = describePositive(clue);
-  if (!clue.negated) return `The hideout is ${body}.`;
-  return `The hideout is not ${body}.`;
+  return `The hideout is ${clue.negated ? "not " : ""}${LEAD_BY_KIND[clue.kind]} ${clueTarget(clue)}.`;
 }
 
-function describePositive(clue: Clue): string {
+function clueTarget(clue: Clue): string {
   switch (clue.kind) {
     case "terrainPair":
-      return `on ${TERRAIN_LABEL[clue.terrains![0]]} or ${TERRAIN_LABEL[clue.terrains![1]]}`;
+      return `${TERRAIN_LABEL[clue.terrains![0]]} or ${TERRAIN_LABEL[clue.terrains![1]]}`;
     case "nearTerrain":
-      return `within one space of ${TERRAIN_LABEL[clue.terrain!]}`;
+      return TERRAIN_LABEL[clue.terrain!];
     case "nearEitherTerritory":
-      return "within one space of a bear or cougar territory";
+      return "a bear or cougar territory";
     case "nearStructureKind":
-      return clue.structureKind === "stone"
-        ? "within two spaces of a standing stone"
-        : "within two spaces of an abandoned shack";
+      return clue.structureKind === "stone" ? "a standing stone" : "an abandoned shack";
     case "nearTerritory":
-      return `within two spaces of ${clue.territory} territory`;
+      return `${clue.territory} territory`;
     case "nearStructureColor":
-      return `within three spaces of a ${COLOR_LABEL[clue.structureColor!]} structure`;
+      return `a ${COLOR_LABEL[clue.structureColor!]} structure`;
   }
+}
+
+/** Every clue the mode can deal, grouped by how it is worded. "Not" versions are left out. */
+export function clueGroups(mode: GameMode): { lead: ClueLead; targets: string[] }[] {
+  const positive = clueCatalog(mode).filter((clue) => !clue.negated);
+  return CLUE_LEADS.map((lead) => ({
+    lead,
+    targets: positive.filter((clue) => LEAD_BY_KIND[clue.kind] === lead).map(clueTarget),
+  }));
 }
 
 export function terrainName(terrain: Terrain): string {

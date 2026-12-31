@@ -6,6 +6,7 @@ import type { ClientAction, GameMode, PlayerView } from "@/game/types";
 import { PLAYER_COLORS } from "@/game/types";
 import { Button, ButtonGroup, ButtonStack, Choice, Dialog, SwatchButton } from "@/design/ui";
 import { HexBoard } from "./HexBoard";
+import { ClueListDialog } from "./ClueList";
 import { GuideDialog } from "./MapGuide";
 import { isMuted, playCube, playDisc, playTurn, playWin, setMuted } from "@/lib/sound";
 
@@ -59,6 +60,7 @@ export function GameApp() {
   const [error, setError] = useState("");
   const [howto, setHowto] = useState(false);
   const [guide, setGuide] = useState(false);
+  const [clueList, setClueList] = useState(false);
   const [shadeOn, setShadeOn] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [intent, setIntent] = useState<"ask" | "search" | null>(null);
@@ -347,9 +349,13 @@ export function GameApp() {
           <Button variant="ghost" onClick={() => setGuide(true)}>
             Map guide
           </Button>
+          <Button variant="ghost" onClick={() => setClueList(true)}>
+            Clues
+          </Button>
         </ButtonGroup>
         {howto && <HowTo onClose={() => setHowto(false)} />}
         {guide && <GuideDialog onClose={() => setGuide(false)} />}
+        {clueList && <ClueListDialog mode={mode} onClose={() => setClueList(false)} />}
       </main>
     );
   }
@@ -381,6 +387,9 @@ export function GameApp() {
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setGuide(true)}>
             Guide
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setClueList(true)}>
+            Clues
           </Button>
           <Button size="sm" variant="ghost" onClick={leave}>
             Leave
@@ -614,6 +623,7 @@ export function GameApp() {
       )}
       {howto && <HowTo onClose={() => setHowto(false)} />}
       {guide && <GuideDialog onClose={() => setGuide(false)} />}
+      {clueList && <ClueListDialog mode={view.mode} onClose={() => setClueList(false)} />}
     </main>
   );
 }
@@ -651,6 +661,7 @@ function HowTo({ onClose }: { onClose: () => void }) {
       <p>On your turn, either ask one other seeker about any open space, or search a space your own clue allows. Answers are marked automatically and honestly.</p>
       <p>If your question or search makes someone place a cube, you must place one of your own cubes too. A search wins only when every other seeker can mark the space with a disc.</p>
       <p>Normal mode uses positive clues and three colours of each structure: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, black.</p>
+      <p>Open Clues for every clue a seeker could be holding, grouped by type.</p>
       <p>Shade ruled-out spaces to dim the spaces your clue says cannot be the hideout.</p>
       <p>Open Map guide for pictures of each sign: a dark purple hex is swamp, a dashed outline is bear territory, an upright block is a standing stone, and a small house is an abandoned shack.</p>
       <p>Drag to move the map and scroll or pinch to zoom. To turn it, drag with the right mouse button or twist with two fingers. Top view looks straight down, and Fit brings the whole map back.</p>

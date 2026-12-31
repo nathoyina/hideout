@@ -203,6 +203,11 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-lg); }
 .guide-list em { color: var(--color-text-muted); font-style: normal; font-size: var(--text-sm); line-height: var(--leading-sm); }
 .guide-icon { flex: none; width: 72px; height: 64px; object-fit: contain; }
 
+/* Clue list */
+.clue-group { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.clue-group ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: var(--space-1) var(--space-3); }
+.clue-group li::first-letter { text-transform: uppercase; }
+
 /* Design system page */
 .spec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: var(--space-4); }
 .spec-item { display: grid; align-content: start; gap: var(--space-1); font-size: var(--text-sm); line-height: var(--leading-sm); }
