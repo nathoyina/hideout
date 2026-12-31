@@ -291,6 +291,69 @@ export function GameApp() {
     }
   }
 
+  const nicknameField = (
+    <label className="field">
+      Nickname
+      <input
+        className="input"
+        value={nickname}
+        maxLength={18}
+        onChange={(e) => setNickname(e.target.value)}
+        placeholder="Your name"
+      />
+    </label>
+  );
+
+  const createForm = (
+    <div className="stack">
+      {!invited && nicknameField}
+      <Choice label="Game mode" value={mode} options={MODES} onChange={setMode} />
+      <Button variant={invited ? "secondary" : "primary"} block onClick={() => void create()} disabled={busy !== null}>
+        {busy === "create" ? "Creating…" : "Create a room"}
+      </Button>
+      <Button block onClick={() => void create(true)} disabled={busy !== null}>
+        {busy === "robots" ? "Setting up…" : "Play with robots"}
+      </Button>
+      <p className="muted">Play with robots seats two robots with you. The host can add more, up to five seekers.</p>
+    </div>
+  );
+
+  const joinForm = (
+    <div className="stack">
+      {invited && nicknameField}
+      <label className="field">
+        Room code
+        <input
+          className="input"
+          value={codeInput}
+          maxLength={4}
+          onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+          placeholder="ABCD"
+        />
+      </label>
+      <ButtonGroup fill>
+        <Button variant={invited ? "primary" : "secondary"} onClick={() => join(false)} disabled={busy !== null}>
+          {busy === "join" ? "Joining…" : "Join"}
+        </Button>
+        <Button variant="ghost" onClick={() => join(true)} disabled={busy !== null}>
+          {busy === "watch" ? "Watching…" : "Watch"}
+        </Button>
+      </ButtonGroup>
+      {resume && (
+        <Button
+          block
+          onClick={() => {
+            saveSession(resume);
+            setSession(resume);
+            setResume(null);
+          }}
+        >
+          Resume room {resume.code}
+        </Button>
+      )}
+    </div>
+  );
+
   if (!session || !view) {
     return (
       <main className={invited ? "page home home-invited" : "page home"}>
@@ -304,59 +367,9 @@ export function GameApp() {
         </header>
         <ExampleBoard />
         <section className="card stack-section">
-          <div className="stack">
-            <label className="field">
-              Nickname
-              <input
-                className="input"
-                value={nickname}
-                maxLength={18}
-                onChange={(e) => setNickname(e.target.value)}
-                placeholder="Your name"
-              />
-            </label>
-            <Choice label="Game mode" value={mode} options={MODES} onChange={setMode} />
-            <Button variant="primary" block onClick={() => void create()} disabled={busy !== null}>
-              {busy === "create" ? "Creating…" : "Create a room"}
-            </Button>
-            <Button block onClick={() => void create(true)} disabled={busy !== null}>
-              {busy === "robots" ? "Setting up…" : "Play with robots"}
-            </Button>
-            <p className="muted">Play with robots seats two robots with you. The host can add more, up to five seekers.</p>
-          </div>
+          {invited ? joinForm : createForm}
           <hr className="divider" />
-          <div className="stack">
-            <label className="field">
-              Room code
-              <input
-                className="input"
-                value={codeInput}
-                maxLength={4}
-                onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                placeholder="ABCD"
-              />
-            </label>
-            <ButtonGroup fill>
-              <Button onClick={() => join(false)} disabled={busy !== null}>
-                {busy === "join" ? "Joining…" : "Join"}
-              </Button>
-              <Button variant="ghost" onClick={() => join(true)} disabled={busy !== null}>
-                {busy === "watch" ? "Watching…" : "Watch"}
-              </Button>
-            </ButtonGroup>
-            {resume && (
-              <Button
-                block
-                onClick={() => {
-                  saveSession(resume);
-                  setSession(resume);
-                  setResume(null);
-                }}
-              >
-                Resume room {resume.code}
-              </Button>
-            )}
-          </div>
+          {invited ? createForm : joinForm}
           {error && <p className="error" role="alert">{error}</p>}
           {session && !view && <p className="muted">Rejoining {session.code}…</p>}
         </section>
