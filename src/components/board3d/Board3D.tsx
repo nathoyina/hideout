@@ -10,11 +10,13 @@ export default function Board3D({
   map,
   state,
   onSelect,
+  still,
   onUnsupported,
 }: {
   map: BoardMap;
   state: BoardState;
-  onSelect: (hexId: number) => void;
+  onSelect?: (hexId: number) => void;
+  still?: boolean;
   onUnsupported: () => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -27,7 +29,7 @@ export default function Board3D({
   useEffect(() => {
     if (!host.current) return;
     try {
-      scene.current = new BoardScene(host.current, map, (hexId) => select.current(hexId));
+      scene.current = new BoardScene(host.current, map, (hexId) => select.current?.(hexId));
     } catch (error) {
       console.warn("3D board unavailable, showing the flat map", error);
       onUnsupported();
@@ -50,31 +52,33 @@ export default function Board3D({
   }, [fitted]);
 
   return (
-    <div className="board-wrap" ref={host}>
-      <div className="board-tools">
-        <ButtonGroup label="Map view">
-          <Button
-            size="sm"
-            pressed={topDown}
-            onClick={() => {
-              setTopDown(!topDown);
-              scene.current?.setTopDown(!topDown);
-            }}
-          >
-            Top view
-          </Button>
-          <Button
-            size="sm"
-            done={fitted}
-            onClick={() => {
-              scene.current?.fit();
-              setFitted(true);
-            }}
-          >
-            {fitted ? "Fitted" : "Fit"}
-          </Button>
-        </ButtonGroup>
-      </div>
+    <div className={still ? "board-wrap board-still" : "board-wrap"} ref={host}>
+      {!still && (
+        <div className="board-tools">
+          <ButtonGroup label="Map view">
+            <Button
+              size="sm"
+              pressed={topDown}
+              onClick={() => {
+                setTopDown(!topDown);
+                scene.current?.setTopDown(!topDown);
+              }}
+            >
+              Top view
+            </Button>
+            <Button
+              size="sm"
+              done={fitted}
+              onClick={() => {
+                scene.current?.fit();
+                setFitted(true);
+              }}
+            >
+              {fitted ? "Fitted" : "Fit"}
+            </Button>
+          </ButtonGroup>
+        </div>
+      )}
     </div>
   );
 }

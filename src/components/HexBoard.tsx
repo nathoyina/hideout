@@ -31,7 +31,9 @@ export function HexBoard(props: {
   shade: Set<number> | null;
   highlight: Set<number> | null;
   habitatId: number | null;
-  onSelect: (hexId: number) => void;
+  onSelect?: (hexId: number) => void;
+  /** Just a picture: no map tools, and the page scrolls normally over it. */
+  still?: boolean;
 }) {
   const [flat, setFlat] = useState(false);
   const showFlat = useCallback(() => setFlat(true), []);
@@ -51,6 +53,7 @@ export function HexBoard(props: {
       map={map}
       state={{ cubes, discs, playerColor, selected, shade, highlight, habitatId }}
       onSelect={props.onSelect}
+      still={props.still}
       onUnsupported={showFlat}
     />
   );

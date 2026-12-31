@@ -36,6 +36,13 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-lg); }
 
 .hero { display: grid; gap: var(--space-2); }
 
+.example-board { display: grid; gap: var(--space-2); margin: 0; }
+.example-board .board-wrap { height: 232px; }
+.example-board figcaption { font-size: var(--text-sm); line-height: var(--leading-sm); }
+
+/* On a phone, someone with an invite link needs the join form first. */
+.home-invited .example-board { order: 1; }
+
 /* Room */
 .game {
   display: grid;
@@ -123,6 +130,9 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-lg); }
   right: var(--space-2);
   bottom: var(--space-2);
 }
+
+.board-still, .board-still .board { touch-action: auto; }
+.board-still .board { pointer-events: none; }
 
 /* Side panel */
 .dock {
@@ -226,4 +236,16 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-lg); }
   .topbar, .status { grid-column: 1 / -1; }
   .player-key { flex: 1; order: 0; width: auto; justify-content: center; }
   .dock { max-height: none; }
+}
+
+@media (min-width: 960px) {
+  .home {
+    grid-template-columns: 400px minmax(0, 1fr);
+    align-content: center;
+    column-gap: var(--space-12);
+    max-width: 1200px;
+  }
+  .home > * { grid-column: 1; }
+  .home > .example-board { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+  .example-board .board-wrap { height: 480px; }
 }

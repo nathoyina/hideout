@@ -33,4 +33,4 @@ Open `/design-system` to see every button, spacing step, color and text size the
 
 ## 3D map
 
-The map is drawn with three.js in `src/components/board3d`. Browsers without WebGL get the flat map in `src/components/FlatBoard.tsx`.
+The map is drawn with three.js in `src/components/board3d`. The home page shows a fixed example game from `src/game/example.ts` with the same board. Browsers without WebGL get the flat map in `src/components/FlatBoard.tsx`.
