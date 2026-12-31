@@ -71,7 +71,7 @@ export function GameApp() {
     else if (stored && room && stored.code === room && !sessionStorage.getItem(SESSION_KEY)) setResume(stored);
     else if (stored) setSession(stored);
     setMutedState(localStorage.getItem("hideout-muted") === "1");
-    setShadeOn(sessionStorage.getItem("hideout-shade") === "1");
+    setShadeOn(sessionStorage.getItem("hideout-shade") !== "0");
   }, []);
 
   useEffect(() => {
@@ -414,11 +414,26 @@ export function GameApp() {
             </button>
           )}
           {view.players.find((p) => p.id === view.you.id)?.isHost && (
-            <button type="button" className="primary" onClick={() => act({ type: "start" })} disabled={seated.length < 3}>
+            <button
+              type="button"
+              className="primary"
+              onClick={() => act({ type: "start" })}
+              disabled={seated.length < 3 || seated.some((p) => !p.ready)}
+            >
               Start search
             </button>
           )}
           <p className="muted">{seated.length} of 3–5 seekers seated.</p>
+          <p className="muted">
+            {seated.length < 3
+              ? `Need ${3 - seated.length} more ${3 - seated.length === 1 ? "seeker" : "seekers"} before the search can start.`
+              : seated.some((p) => !p.ready)
+                ? "Everyone taps Ready. Then the host starts the search."
+                : view.players.find((p) => p.id === view.you.id)?.isHost
+                  ? "Everyone is ready. Start the search to deal clues and open the map."
+                  : "Everyone is ready. Waiting for the host to start the search."}
+          </p>
+          <p className="muted">First move after the start: each seeker places two cubes on spaces their own clue rules out.</p>
           {error && <p className="error">{error}</p>}
         </section>
       ) : (
@@ -427,9 +442,13 @@ export function GameApp() {
             {view.phase === "finished"
               ? `${view.players.find((p) => p.id === view.winnerId)?.nickname ?? "Someone"} found the hideout.`
               : view.phase === "setup"
-                ? `${turnName ?? "Someone"} places an opening cube (${view.setupPlaced}/${view.setupNeeded}).`
+                ? myTurn
+                  ? `Your turn: place an opening cube (${view.setupPlaced}/${view.setupNeeded}).`
+                  : `${turnName ?? "Someone"} places an opening cube (${view.setupPlaced}/${view.setupNeeded}).`
                 : view.phase === "penalty"
-                  ? `${turnName ?? "Someone"} must place a cube.`
+                  ? view.penaltyPlayerId === view.you.id
+                    ? "Your turn: place a cube on a space your clue rules out."
+                    : `${turnName ?? "Someone"} must place a cube.`
                   : myTurn
                     ? "Your turn — ask or search."
                     : `${turnName ?? "Someone"} is thinking.`}
@@ -448,7 +467,17 @@ export function GameApp() {
             />
           )}
           <section className="dock">
-            <p className="hexinfo">{selectedHex ? hexSummary(selectedHex) : "Tap a space to read it."}</p>
+            <p className="hexinfo">
+              {selectedHex
+                ? hexSummary(selectedHex)
+                : view.phase === "setup" && myTurn
+                  ? "Tap a glowing space to place your cube."
+                  : view.phase === "penalty" && view.penaltyPlayerId === view.you.id
+                    ? "Tap a glowing space to place the cube you owe."
+                    : myTurn && view.phase === "play"
+                      ? "Choose Ask or Search, then tap a space."
+                      : "Tap a space to read it."}
+            </p>
             {view.you.clue && (
               <div className="clue">
                 <div className="clue-head">
@@ -513,9 +542,19 @@ export function GameApp() {
             )}
             {intent === "search" && myTurn && <p className="muted">Tap a space your clue allows.</p>}
             {pendingSearch !== null && <p className="muted">You already have a disc there. Tap another space for the new disc.</p>}
-            {view.phase === "setup" && myTurn && <p className="muted">Tap a space your clue rules out.</p>}
+            {view.phase === "setup" && myTurn && (
+              <p className="hint">
+                First move: tap one of the glowing spaces. Those are spaces your clue rules out. You place two cubes, then the next seeker does the same.
+              </p>
+            )}
+            {view.phase === "setup" && !myTurn && !view.you.spectator && (
+              <p className="muted">Wait for your turn. When it is yours, tap a glowing space your clue rules out.</p>
+            )}
             {view.phase === "penalty" && view.penaltyPlayerId === view.you.id && (
-              <p className="muted">Place a cube on a space your clue rules out.</p>
+              <p className="hint">Place a cube on a glowing space your clue rules out.</p>
+            )}
+            {myTurn && view.phase === "play" && !intent && (
+              <p className="hint">Your turn: tap Ask and choose a seeker, or tap Search and pick a space your clue allows.</p>
             )}
             {error && <p className="error">{error}</p>}
             {view.reveal && (
