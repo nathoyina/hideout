@@ -201,9 +201,17 @@ export function HexBoard({
                   points={hexPoints(x, y, SIZE - 1.1)}
                   fill={TERRAIN_FILL[hex.terrain]}
                   opacity={dim ? 0.38 : 1}
-                  stroke={hex.id === selected ? "#f6f1e6" : lit ? "#f0d48a" : "#1c2822"}
-                  strokeWidth={hex.id === selected || lit ? 2.4 : 1}
+                  stroke={hex.id === selected ? "#f6f1e6" : lit ? "#ffe08a" : "#1c2822"}
+                  strokeWidth={hex.id === selected ? 2.6 : lit ? 4 : 1}
                 />
+                {lit && (
+                  <polygon
+                    points={hexPoints(x, y, SIZE - 1.1)}
+                    fill="#ffe08a"
+                    opacity="0.42"
+                    stroke="none"
+                  />
+                )}
                 {hex.territory === "bear" && (
                   <polygon
                     points={hexPoints(x, y, SIZE - 4.2)}

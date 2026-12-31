@@ -112,6 +112,14 @@ input {
 
 .error { color: var(--danger); margin: 0; }
 .muted { color: var(--muted); margin: 0; }
+.hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #2a3b32;
+  color: var(--paper);
+  line-height: 1.4;
+}
 
 .game {
   display: grid;
