@@ -17,10 +17,10 @@ const COLOR_HEX: Record<PlayerColorId, string> = Object.fromEntries(
 ) as Record<PlayerColorId, string>;
 
 const STRUCTURE_FILL: Record<string, string> = {
-  ivory: "#f4efe4",
-  moss: "#7d9a4a",
-  tide: "#2f6f9f",
-  charcoal: "#2a2a2a",
+  ivory: "#f7f4ec",
+  moss: "#3f9a45",
+  tide: "#2f7fbf",
+  charcoal: "#141414",
 };
 
 const SIZE = 22;
@@ -193,7 +193,7 @@ export function HexBoard({
         <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
           {map.hexes.map((hex) => {
             const { x, y } = center(hex.col, hex.row);
-            const dim = Boolean(shade && !shade.has(hex.id));
+            const dim = Boolean(shade?.has(hex.id));
             const lit = Boolean(highlight?.has(hex.id));
             return (
               <g key={hex.id} className="hex">

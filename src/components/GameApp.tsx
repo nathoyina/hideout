@@ -5,6 +5,7 @@ import { clueHolds, clueYes, explainClue, hexSummary } from "@/game/clues";
 import type { ClientAction, GameMode, PlayerColorId, PlayerView } from "@/game/types";
 import { PLAYER_COLORS } from "@/game/types";
 import { HexBoard } from "./HexBoard";
+import { GuideDialog } from "./MapGuide";
 import { isMuted, playCube, playDisc, playTurn, playWin, setMuted } from "@/lib/sound";
 
 const SESSION_KEY = "hideout-session";
@@ -51,6 +52,7 @@ export function GameApp() {
   const [view, setView] = useState<PlayerView | null>(null);
   const [error, setError] = useState("");
   const [howto, setHowto] = useState(false);
+  const [guide, setGuide] = useState(false);
   const [shadeOn, setShadeOn] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [intent, setIntent] = useState<"ask" | "search" | null>(null);
@@ -117,7 +119,12 @@ export function GameApp() {
 
   const shade = useMemo(() => {
     if (!shadeOn || !view?.map || !view.you.clue) return null;
-    return clueYes(view.map, view.you.clue);
+    const allowed = clueYes(view.map, view.you.clue);
+    const ruledOut = new Set<number>();
+    for (const hex of view.map.hexes) {
+      if (!allowed.has(hex.id)) ruledOut.add(hex.id);
+    }
+    return ruledOut;
   }, [shadeOn, view]);
 
   const myTurn = Boolean(view && view.turnPlayerId === view.you.id && !view.you.spectator);
@@ -322,10 +329,14 @@ export function GameApp() {
           <button type="button" className="ghost" onClick={() => setHowto(true)}>
             How to play
           </button>
+          <button type="button" className="ghost" onClick={() => setGuide(true)}>
+            Map guide
+          </button>
           {error && <p className="error">{error}</p>}
           {session && !view && <p className="muted">Rejoining {session.code}…</p>}
         </section>
         {howto && <HowTo onClose={() => setHowto(false)} />}
+        {guide && <GuideDialog onClose={() => setGuide(false)} />}
       </main>
     );
   }
@@ -348,6 +359,9 @@ export function GameApp() {
           </button>
           <button type="button" className="ghost" onClick={() => setHowto(true)}>
             Rules
+          </button>
+          <button type="button" className="ghost" onClick={() => setGuide(true)}>
+            Guide
           </button>
           <button type="button" className="ghost" onClick={leave}>
             Leave
@@ -492,10 +506,11 @@ export function GameApp() {
                       })
                     }
                   >
-                    {shadeOn ? "Hide shading" : "Shade my clue"}
+                    {shadeOn ? "Hide shading" : "Shade ruled-out spaces"}
                   </button>
                 </div>
                 <p>{explainClue(view.you.clue)}</p>
+                {shadeOn && <p className="muted">Shaded spaces are the ones your clue rules out.</p>}
               </div>
             )}
             {view.you.spectator && <p className="muted">You are watching. Clues stay hidden until the end.</p>}
@@ -586,22 +601,30 @@ export function GameApp() {
         </>
       )}
       {howto && <HowTo onClose={() => setHowto(false)} />}
+      {guide && <GuideDialog onClose={() => setGuide(false)} />}
     </main>
   );
 }
 
 function HowTo({ onClose }: { onClose: () => void }) {
   return (
-    <div className="modal" role="dialog" aria-labelledby="howto-title">
-      <div className="card">
-        <h2 id="howto-title">How to play</h2>
+    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="howto-title" onClick={onClose}>
+      <div className="card" onClick={(event) => event.stopPropagation()}>
+        <div className="modal-head">
+          <h2 id="howto-title">How to play</h2>
+          <button type="button" className="modal-x" aria-label="Close rules" onClick={onClose}>
+            ×
+          </button>
+        </div>
         <p>Hideout is for 3 to 5 seekers. The map is six tiles of forest, desert, water, mountain, and swamp, with bear and cougar ranges and a few standing stones and abandoned shacks.</p>
         <p>Each seeker gets one private clue. Together the clues name exactly one space: the hideout. No single clue, and no smaller group of clues, is enough on its own.</p>
         <p>A disc means “this space could still be the hideout, by my clue.” A cube means “my clue rules this space out.” Only one cube fits on a space. You cannot ask about, search, or mark a space that already has a cube.</p>
         <p>At the start, each seeker places two cubes on spaces their own clue rules out.</p>
         <p>On your turn, either ask one other seeker about any open space, or search a space your own clue allows. Answers are marked automatically and honestly.</p>
         <p>If your question or search makes someone place a cube, you must place one of your own cubes too. A search wins only when every other seeker can mark the space with a disc.</p>
-        <p>Normal mode uses positive clues and three colours of each structure. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, charcoal.</p>
+        <p>Normal mode uses positive clues and three colours of each structure: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, black.</p>
+        <p>Shade ruled-out spaces to dim the spaces your clue says cannot be the hideout.</p>
+        <p>Open Map guide for pictures of each sign: a dark purple hex is swamp, a dashed outline is bear territory, an upright block is a standing stone, and a triangle is an abandoned shack.</p>
         <button type="button" className="primary" onClick={onClose}>
           Close
         </button>

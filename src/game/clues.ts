@@ -19,11 +19,15 @@ const TERRAIN_LABEL: Record<Terrain, string> = {
 };
 
 const COLOR_LABEL: Record<StructureColor, string> = {
-  ivory: "ivory",
-  moss: "moss",
-  tide: "tide",
-  charcoal: "charcoal",
+  ivory: "white",
+  moss: "green",
+  tide: "blue",
+  charcoal: "black",
 };
+
+export function structureColorName(color: StructureColor): string {
+  return COLOR_LABEL[color];
+}
 
 export function clueCatalog(mode: GameMode): Clue[] {
   const clues: Clue[] = [];
@@ -109,7 +113,7 @@ function describePositive(clue: Clue): string {
     case "nearTerritory":
       return `within two spaces of ${clue.territory} territory`;
     case "nearStructureColor":
-      return `within three spaces of ${clue.structureColor === "ivory" ? "an" : "a"} ${COLOR_LABEL[clue.structureColor!]} structure`;
+      return `within three spaces of a ${COLOR_LABEL[clue.structureColor!]} structure`;
   }
 }
 
@@ -131,7 +135,7 @@ export function hexSummary(hex: Hex): string {
   if (hex.territory) bits.push(`${hex.territory} territory`);
   if (hex.structure) {
     const kind = hex.structure.kind === "stone" ? "standing stone" : "abandoned shack";
-    bits.push(`${hex.structure.color} ${kind}`);
+    bits.push(`${COLOR_LABEL[hex.structure.color]} ${kind}`);
   }
   return bits.join(" · ");
 }

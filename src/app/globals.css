@@ -220,6 +220,33 @@ input {
 }
 
 .modal .card { max-width: 520px; max-height: 86dvh; overflow: auto; }
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-head h2 { margin: 0; }
+
+.modal-x {
+  flex: none;
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.guide h3 { margin: 8px 0 0; font-size: 1rem; }
+.guide-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.guide-list li { display: flex; gap: 10px; align-items: center; }
+.guide-list strong, .guide-list em { display: block; }
+.guide-list em { color: var(--muted); font-style: normal; font-size: 0.92rem; }
+.guide-icon { width: 36px; height: 40px; flex: none; }
+.guide-home { color: var(--brass); }
 .reveal { margin-top: 4px; }
 
 @media (min-width: 860px) {

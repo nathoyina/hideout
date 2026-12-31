@@ -58,7 +58,7 @@ function finishSetup(state: GameState): GameState {
 }
 
 describe("rules engine", () => {
-  it("uses an before ivory in clue text", () => {
+  it("names structure colours with plain colour words", () => {
     expect(
       describeClue({
         id: "near3-ivory",
@@ -66,7 +66,7 @@ describe("rules engine", () => {
         kind: "nearStructureColor",
         structureColor: "ivory",
       }),
-    ).toBe("The hideout is within three spaces of an ivory structure.");
+    ).toBe("The hideout is within three spaces of a white structure.");
   });
 
   it("rejects a start until three players are ready", () => {
