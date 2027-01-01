@@ -7,11 +7,11 @@ export const FIELD_OF_VIEW = 32;
 export const TOP_TILT = 0.01;
 
 export const TERRAIN_HEIGHT: Record<Terrain, number> = {
-  water: 0.2,
-  swamp: 0.28,
-  desert: 0.36,
-  forest: 0.42,
-  mountain: 0.52,
+  reservoir: 0.2,
+  mangrove: 0.28,
+  coast: 0.34,
+  rainforest: 0.42,
+  hill: 0.5,
 };
 
 type Cell = Pick<Hex, "col" | "row">;

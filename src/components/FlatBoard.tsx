@@ -181,6 +181,7 @@ export function FlatBoard({
         }}
       >
         <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
+          <rect x={-48} y={-48} width={BOARD_W + 96} height={BOARD_H + 96} fill={BOARD_COLOR.sea} />
           {map.hexes.map((hex) => {
             const { x, y } = center(hex.col, hex.row);
             const dim = Boolean(shade?.has(hex.id));
@@ -202,33 +203,40 @@ export function FlatBoard({
                     stroke="none"
                   />
                 )}
-                {hex.territory === "bear" && (
+                {hex.territory === "otter" && (
                   <polygon
                     points={hexPoints(x, y, SIZE - 4.2)}
                     fill="none"
-                    stroke={BOARD_COLOR.bear}
+                    stroke={BOARD_COLOR.otter}
                     strokeWidth="1.6"
                     strokeDasharray="3 2"
                   />
                 )}
-                {hex.territory === "cougar" && (
-                  <polygon points={hexPoints(x, y, SIZE - 4.2)} fill="none" stroke={BOARD_COLOR.cougar} strokeWidth="1.8" />
+                {hex.territory === "macaque" && (
+                  <polygon points={hexPoints(x, y, SIZE - 4.2)} fill="none" stroke={BOARD_COLOR.macaque} strokeWidth="1.8" />
                 )}
-                {hex.structure?.kind === "stone" && (
-                  <rect
-                    x={x - 4}
-                    y={y - 8}
-                    width="8"
-                    height="14"
-                    rx="2"
-                    fill={STRUCTURE_COLOR[hex.structure.color]}
-                    stroke="#1c2822"
-                    strokeWidth="0.8"
-                  />
+                {hex.structure?.kind === "hdb" && (
+                  <g>
+                    <rect
+                      x={x - 4.2}
+                      y={y - 10}
+                      width="8.4"
+                      height="16"
+                      rx="0.8"
+                      fill={STRUCTURE_COLOR[hex.structure.color]}
+                      stroke="#1c2822"
+                      strokeWidth="0.8"
+                    />
+                    <path
+                      d={`M${x - 3.2} ${y - 6}h6.4M${x - 3.2} ${y - 2.5}h6.4M${x - 3.2} ${y + 1}h6.4`}
+                      stroke="#1c2822"
+                      strokeWidth="0.6"
+                    />
+                  </g>
                 )}
-                {hex.structure?.kind === "shack" && (
+                {hex.structure?.kind === "shophouse" && (
                   <polygon
-                    points={`${x},${y - 9} ${x + 8},${y - 1} ${x + 5},${y - 1} ${x + 5},${y + 5} ${x - 5},${y + 5} ${x - 5},${y - 1} ${x - 8},${y - 1}`}
+                    points={`${x},${y - 9} ${x + 8},${y - 1} ${x + 5.4},${y - 1} ${x + 5.4},${y + 6} ${x - 5.4},${y + 6} ${x - 5.4},${y - 1} ${x - 8},${y - 1}`}
                     fill={STRUCTURE_COLOR[hex.structure.color]}
                     stroke="#1c2822"
                     strokeWidth="0.8"

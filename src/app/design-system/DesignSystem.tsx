@@ -155,13 +155,14 @@ export function DesignSystem() {
         <Swatches
           colors={[
             ...Object.entries(TERRAIN_COLOR),
-            ["bear outline", BOARD_COLOR.bear],
-            ["cougar outline", BOARD_COLOR.cougar],
+            ["otter outline", BOARD_COLOR.otter],
+            ["macaque outline", BOARD_COLOR.macaque],
             ["playable space", BOARD_COLOR.glow],
-            ["white structure", STRUCTURE_COLOR.ivory],
-            ["green structure", STRUCTURE_COLOR.moss],
-            ["blue structure", STRUCTURE_COLOR.tide],
-            ["black structure", STRUCTURE_COLOR.charcoal],
+            ["white building", STRUCTURE_COLOR.ivory],
+            ["green building", STRUCTURE_COLOR.moss],
+            ["blue building", STRUCTURE_COLOR.tide],
+            ["black building", STRUCTURE_COLOR.charcoal],
+            ["sea", BOARD_COLOR.sea],
           ]}
         />
       </section>

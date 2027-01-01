@@ -1,11 +1,11 @@
-export type Terrain = "forest" | "desert" | "water" | "mountain" | "swamp";
-export type Territory = "bear" | "cougar" | null;
-export type StructureKind = "stone" | "shack";
+export type Terrain = "rainforest" | "coast" | "reservoir" | "hill" | "mangrove";
+export type Territory = "otter" | "macaque" | null;
+export type StructureKind = "hdb" | "shophouse";
 export type StructureColor = "ivory" | "moss" | "tide" | "charcoal";
 export type GameMode = "normal" | "advanced";
 export type Phase = "lobby" | "setup" | "play" | "penalty" | "finished";
 
-export const TERRAINS: Terrain[] = ["forest", "desert", "water", "mountain", "swamp"];
+export const TERRAINS: Terrain[] = ["rainforest", "coast", "reservoir", "hill", "mangrove"];
 export const NORMAL_COLORS: StructureColor[] = ["ivory", "moss", "tide"];
 export const ADVANCED_COLORS: StructureColor[] = ["ivory", "moss", "tide", "charcoal"];
 
@@ -49,7 +49,7 @@ export interface Clue {
   terrains?: [Terrain, Terrain];
   terrain?: Terrain;
   structureKind?: StructureKind;
-  territory?: "bear" | "cougar";
+  territory?: "otter" | "macaque";
   structureColor?: StructureColor;
 }
 

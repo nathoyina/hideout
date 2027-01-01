@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Hideout",
-  description: "A hidden-clue deduction game for 3 to 5 friends. Find the creature's hideout together, from anywhere.",
+  description: "A hidden-clue deduction game for 3 to 5 friends. Find the creature's hideout on Singapore island, from anywhere.",
 };
 
 export const viewport: Viewport = {

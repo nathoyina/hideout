@@ -13,30 +13,30 @@ describe("clue list", () => {
   it("groups clues by type", () => {
     const groups = Object.fromEntries(clueGroups("normal").map(({ lead, targets }) => [lead, targets]));
     expect(groups.on).toHaveLength(10);
-    expect(groups.on).toContain("mountain or swamp");
+    expect(groups.on).toContain("hill or mangrove");
     expect(groups["within one space of"]).toEqual([
-      "forest",
-      "desert",
-      "water",
-      "mountain",
-      "swamp",
-      "a bear or cougar territory",
+      "rainforest",
+      "coast",
+      "reservoir",
+      "hill",
+      "mangrove",
+      "an otter or macaque territory",
     ]);
     expect(groups["within two spaces of"]).toEqual([
-      "a standing stone",
-      "an abandoned shack",
-      "bear territory",
-      "cougar territory",
+      "an HDB block",
+      "a shophouse",
+      "otter territory",
+      "macaque territory",
     ]);
-    expect(groups["within three spaces of"]).toEqual(["a white structure", "a green structure", "a blue structure"]);
+    expect(groups["within three spaces of"]).toEqual(["a white building", "a green building", "a blue building"]);
   });
 
-  it("offers black structures and “not” clues only in advanced mode", () => {
+  it("offers black buildings and “not” clues only in advanced mode", () => {
     const three = (mode: GameMode) => clueGroups(mode).find((g) => g.lead === "within three spaces of")!.targets;
-    expect(three("normal")).not.toContain("a black structure");
-    expect(three("advanced")).toContain("a black structure");
+    expect(three("normal")).not.toContain("a black building");
+    expect(three("advanced")).toContain("a black building");
     const advanced = clueCatalog("advanced");
     expect(advanced.filter((c) => c.negated)).toHaveLength(advanced.length / 2);
-    expect(advanced.map(describeClue)).toContain("The hideout is not within one space of swamp.");
+    expect(advanced.map(describeClue)).toContain("The hideout is not within one space of mangrove.");
   });
 });

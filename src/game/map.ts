@@ -72,7 +72,7 @@ export function assembleMap(
 
 function structureList(mode: GameMode): Structure[] {
   const colors = mode === "advanced" ? ADVANCED_COLORS : NORMAL_COLORS;
-  const kinds: StructureKind[] = ["stone", "shack"];
+  const kinds: StructureKind[] = ["hdb", "shophouse"];
   const list: Structure[] = [];
   for (const kind of kinds) {
     for (const color of colors) list.push({ kind, color });

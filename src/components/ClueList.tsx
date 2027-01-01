@@ -10,7 +10,7 @@ export function ClueListDialog({ mode, onClose }: { mode: GameMode; onClose: () 
       </p>
       {mode === "advanced" && (
         <p className="hint">
-          Any clue here can also be a “not” clue, such as “The hideout is not within one space of swamp.”
+          Any clue here can also be a “not” clue, such as “The hideout is not within one space of mangrove.”
         </p>
       )}
       <p>The hideout is…</p>
@@ -25,7 +25,7 @@ export function ClueListDialog({ mode, onClose }: { mode: GameMode; onClose: () 
         </section>
       ))}
       {mode === "normal" && (
-        <p className="muted">Advanced mode adds black structures and a “not” version of every clue.</p>
+        <p className="muted">Advanced mode adds black buildings and a “not” version of every clue.</p>
       )}
     </Dialog>
   );

@@ -71,7 +71,7 @@ export class BoardScene {
     const canvas = this.renderer.domElement;
     canvas.className = "board";
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", "Hex map of the search area");
+    canvas.setAttribute("aria-label", "Hex map of Singapore island");
     host.prepend(canvas);
 
     this.model = new BoardModel(map.hexes);

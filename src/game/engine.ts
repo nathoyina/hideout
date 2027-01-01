@@ -1,4 +1,4 @@
-import { clueHolds, describeClue } from "./clues";
+import { clueHolds, describeClue, terrainName } from "./clues";
 import { generatePuzzle } from "./generator";
 import type { ClientAction, GameMode, GameState, PlayerColorId, Seat } from "./types";
 import { PLAYER_COLORS } from "./types";
@@ -40,7 +40,7 @@ function playerName(state: GameState, id: string): string {
 function hexLabel(state: GameState, hexId: number): string {
   const hex = state.map?.hexes[hexId];
   if (!hex) return "a space";
-  return `${hex.terrain} space`;
+  return `${terrainName(hex.terrain)} space`;
 }
 
 function hasCube(state: GameState, hexId: number): boolean {
