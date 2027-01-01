@@ -40,14 +40,14 @@ describe("puzzle generator", () => {
 
     const terrains = new Set(puzzle.map.hexes.map((h) => h.terrain));
     expect(terrains.size).toBe(5);
-    expect(puzzle.map.hexes.some((h) => h.territory === "bear")).toBe(true);
-    expect(puzzle.map.hexes.some((h) => h.territory === "cougar")).toBe(true);
+    expect(puzzle.map.hexes.some((h) => h.territory === "otter")).toBe(true);
+    expect(puzzle.map.hexes.some((h) => h.territory === "macaque")).toBe(true);
 
-    const stones = puzzle.map.hexes.filter((h) => h.structure?.kind === "stone");
-    const shacks = puzzle.map.hexes.filter((h) => h.structure?.kind === "shack");
+    const hdbs = puzzle.map.hexes.filter((h) => h.structure?.kind === "hdb");
+    const shophouses = puzzle.map.hexes.filter((h) => h.structure?.kind === "shophouse");
     const expected = mode === "advanced" ? 4 : 3;
-    expect(stones).toHaveLength(expected);
-    expect(shacks).toHaveLength(expected);
+    expect(hdbs).toHaveLength(expected);
+    expect(shophouses).toHaveLength(expected);
 
     const catalogIds = new Set(clueCatalog(mode).map((c) => c.id));
     for (const clue of puzzle.clues) expect(catalogIds.has(clue.id)).toBe(true);

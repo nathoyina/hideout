@@ -6,16 +6,17 @@ import {
   type GameMode,
   type Hex,
   type StructureColor,
+  type StructureKind,
   type Terrain,
 } from "./types";
 import { colorsFor } from "./map";
 
 const TERRAIN_LABEL: Record<Terrain, string> = {
-  forest: "forest",
-  desert: "desert",
-  water: "water",
-  mountain: "mountain",
-  swamp: "swamp",
+  rainforest: "rainforest",
+  coast: "coast",
+  reservoir: "reservoir",
+  hill: "hill",
+  mangrove: "mangrove",
 };
 
 const COLOR_LABEL: Record<StructureColor, string> = {
@@ -25,8 +26,17 @@ const COLOR_LABEL: Record<StructureColor, string> = {
   charcoal: "black",
 };
 
+const KIND_LABEL: Record<StructureKind, string> = {
+  hdb: "HDB block",
+  shophouse: "shophouse",
+};
+
 export function structureColorName(color: StructureColor): string {
   return COLOR_LABEL[color];
+}
+
+export function structureKindName(kind: StructureKind): string {
+  return KIND_LABEL[kind];
 }
 
 export function clueCatalog(mode: GameMode): Clue[] {
@@ -45,10 +55,10 @@ export function clueCatalog(mode: GameMode): Clue[] {
     clues.push({ id: `near1-${terrain}`, negated: false, kind: "nearTerrain", terrain });
   }
   clues.push({ id: "near1-either-territory", negated: false, kind: "nearEitherTerritory" });
-  clues.push({ id: "near2-stone", negated: false, kind: "nearStructureKind", structureKind: "stone" });
-  clues.push({ id: "near2-shack", negated: false, kind: "nearStructureKind", structureKind: "shack" });
-  clues.push({ id: "near2-bear", negated: false, kind: "nearTerritory", territory: "bear" });
-  clues.push({ id: "near2-cougar", negated: false, kind: "nearTerritory", territory: "cougar" });
+  clues.push({ id: "near2-hdb", negated: false, kind: "nearStructureKind", structureKind: "hdb" });
+  clues.push({ id: "near2-shophouse", negated: false, kind: "nearStructureKind", structureKind: "shophouse" });
+  clues.push({ id: "near2-otter", negated: false, kind: "nearTerritory", territory: "otter" });
+  clues.push({ id: "near2-macaque", negated: false, kind: "nearTerritory", territory: "macaque" });
   for (const color of colorsFor(mode)) {
     clues.push({ id: `near3-${color}`, negated: false, kind: "nearStructureColor", structureColor: color });
   }
@@ -115,13 +125,13 @@ function clueTarget(clue: Clue): string {
     case "nearTerrain":
       return TERRAIN_LABEL[clue.terrain!];
     case "nearEitherTerritory":
-      return "a bear or cougar territory";
+      return "an otter or macaque territory";
     case "nearStructureKind":
-      return clue.structureKind === "stone" ? "a standing stone" : "an abandoned shack";
+      return clue.structureKind === "hdb" ? "an HDB block" : "a shophouse";
     case "nearTerritory":
       return `${clue.territory} territory`;
     case "nearStructureColor":
-      return `a ${COLOR_LABEL[clue.structureColor!]} structure`;
+      return `a ${COLOR_LABEL[clue.structureColor!]} building`;
   }
 }
 
@@ -142,8 +152,7 @@ export function hexSummary(hex: Hex): string {
   const bits = [terrainName(hex.terrain)];
   if (hex.territory) bits.push(`${hex.territory} territory`);
   if (hex.structure) {
-    const kind = hex.structure.kind === "stone" ? "standing stone" : "abandoned shack";
-    bits.push(`${COLOR_LABEL[hex.structure.color]} ${kind}`);
+    bits.push(`${COLOR_LABEL[hex.structure.color]} ${KIND_LABEL[hex.structure.kind]}`);
   }
   return bits.join(" · ");
 }

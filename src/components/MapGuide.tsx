@@ -15,52 +15,52 @@ const SECTIONS: { title: string; signs: Sign[] }[] = [
   {
     title: "Ground",
     signs: [
-      { name: "Forest", look: "Green hex with trees", hex: { ...plain, terrain: "forest" } },
-      { name: "Desert", look: "Tan hex with dunes", hex: { ...plain, terrain: "desert" } },
-      { name: "Water", look: "Blue hex with ripples", hex: { ...plain, terrain: "water" } },
-      { name: "Mountain", look: "Gray hex with snowy peaks", hex: { ...plain, terrain: "mountain" } },
-      { name: "Swamp", look: "Dark purple hex with reeds", hex: { ...plain, terrain: "swamp" } },
+      { name: "Rainforest", look: "Deep green hex with rain trees", hex: { ...plain, terrain: "rainforest" } },
+      { name: "Coast", look: "Sand hex with a pale shore", hex: { ...plain, terrain: "coast" } },
+      { name: "Reservoir", look: "Blue hex with ripples", hex: { ...plain, terrain: "reservoir" } },
+      { name: "Hill", look: "Olive hex with rounded green slopes", hex: { ...plain, terrain: "hill" } },
+      { name: "Mangrove", look: "Muted green hex with stilt roots", hex: { ...plain, terrain: "mangrove" } },
     ],
   },
   {
     title: "Territory",
     signs: [
-      { name: "Bear territory", look: "Dashed dark outline", hex: { ...plain, terrain: "desert", territory: "bear" } },
-      { name: "Cougar territory", look: "Solid red outline", hex: { ...plain, terrain: "desert", territory: "cougar" } },
+      { name: "Otter territory", look: "Dashed dark outline", hex: { ...plain, terrain: "coast", territory: "otter" } },
+      { name: "Macaque territory", look: "Solid orange outline", hex: { ...plain, terrain: "coast", territory: "macaque" } },
     ],
   },
   {
-    title: "Structures",
+    title: "Buildings",
     signs: [
       {
-        name: "Standing stone",
-        look: "Upright block",
-        hex: { ...plain, terrain: "desert", structure: { kind: "stone", color: "ivory" } },
+        name: "HDB block",
+        look: "Tall housing block with stacked floors",
+        hex: { ...plain, terrain: "coast", structure: { kind: "hdb", color: "ivory" } },
       },
       {
-        name: "Abandoned shack",
-        look: "Small house with a pointed roof",
-        hex: { ...plain, terrain: "desert", structure: { kind: "shack", color: "ivory" } },
+        name: "Shophouse",
+        look: "Two-storey shophouse with a pitched roof",
+        hex: { ...plain, terrain: "coast", structure: { kind: "shophouse", color: "ivory" } },
       },
       {
-        name: "White structure",
-        look: "White stone, or shack with a white roof",
-        hex: { ...plain, terrain: "water", structure: { kind: "stone", color: "ivory" } },
+        name: "White building",
+        look: "White HDB block, or shophouse with a white roof",
+        hex: { ...plain, terrain: "reservoir", structure: { kind: "hdb", color: "ivory" } },
       },
       {
-        name: "Green structure",
-        look: "Green stone, or shack with a green roof",
-        hex: { ...plain, terrain: "water", structure: { kind: "stone", color: "moss" } },
+        name: "Green building",
+        look: "Green HDB block, or shophouse with a green roof",
+        hex: { ...plain, terrain: "reservoir", structure: { kind: "hdb", color: "moss" } },
       },
       {
-        name: "Blue structure",
-        look: "Blue stone, or shack with a blue roof",
-        hex: { ...plain, terrain: "desert", structure: { kind: "shack", color: "tide" } },
+        name: "Blue building",
+        look: "Blue HDB block, or shophouse with a blue roof",
+        hex: { ...plain, terrain: "coast", structure: { kind: "shophouse", color: "tide" } },
       },
       {
-        name: "Black structure",
+        name: "Black building",
         look: "Advanced mode only",
-        hex: { ...plain, terrain: "desert", structure: { kind: "stone", color: "charcoal" } },
+        hex: { ...plain, terrain: "coast", structure: { kind: "hdb", color: "charcoal" } },
       },
     ],
   },
@@ -70,19 +70,19 @@ const SECTIONS: { title: string; signs: Sign[] }[] = [
       {
         name: "Disc",
         look: "That seeker’s clue still allows the space",
-        hex: { ...plain, terrain: "desert" },
+        hex: { ...plain, terrain: "coast" },
         piece: "disc",
       },
       {
         name: "Cube",
         look: "That seeker’s clue rules the space out",
-        hex: { ...plain, terrain: "desert" },
+        hex: { ...plain, terrain: "coast" },
         piece: "cube",
       },
       {
         name: "Shaded space",
         look: "Your clue rules this space out",
-        hex: { ...plain, terrain: "desert" },
+        hex: { ...plain, terrain: "coast" },
         shaded: true,
       },
     ],
@@ -115,15 +115,18 @@ function FlatIcon({ hex, piece, shaded }: PictureSample) {
           fill="none"
           stroke={BOARD_COLOR[hex.territory]}
           strokeWidth="1.5"
-          strokeDasharray={hex.territory === "bear" ? "2.5 1.6" : undefined}
+          strokeDasharray={hex.territory === "otter" ? "2.5 1.6" : undefined}
         />
       )}
-      {structure && hex.structure?.kind === "stone" && (
-        <rect x="9" y="6" width="6" height="12" rx="1.5" fill={structure} stroke={BOARD_COLOR.outline} strokeWidth="0.7" />
+      {structure && hex.structure?.kind === "hdb" && (
+        <g>
+          <rect x="8.5" y="4.5" width="7" height="15" rx="0.6" fill={structure} stroke={BOARD_COLOR.outline} strokeWidth="0.7" />
+          <path d="M9.2 8h5.6M9.2 11h5.6M9.2 14h5.6M9.2 17h5.6" stroke={BOARD_COLOR.outline} strokeWidth="0.45" />
+        </g>
       )}
-      {structure && hex.structure?.kind === "shack" && (
+      {structure && hex.structure?.kind === "shophouse" && (
         <polygon
-          points="12,6 19,12 17,12 17,18 7,18 7,12 5,12"
+          points="12,5.5 19,11 17.2,11 17.2,18.5 6.8,18.5 6.8,11 5,11"
           fill={structure}
           stroke={BOARD_COLOR.outline}
           strokeWidth="0.7"
@@ -157,7 +160,7 @@ export function MapGuide({ share }: { share?: boolean }) {
 
   return (
     <div className="guide">
-      <p className="muted">These pictures match the signs on the map.</p>
+      <p className="muted">These pictures match the signs on the Singapore island map.</p>
       <p>Distance counts the space itself as zero, so “within one space” includes the named spaces and every space touching them.</p>
       {SECTIONS.map((section) => (
         <section className="stack" key={section.title}>

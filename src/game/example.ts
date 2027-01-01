@@ -5,9 +5,9 @@ import type { Clue, PlayerColorId } from "./types";
 export const EXAMPLE_HABITAT = 63;
 
 export const EXAMPLE_CLUES: Clue[] = [
-  { id: "pair-water-mountain", negated: false, kind: "terrainPair", terrains: ["water", "mountain"] },
+  { id: "pair-reservoir-hill", negated: false, kind: "terrainPair", terrains: ["reservoir", "hill"] },
   { id: "near3-tide", negated: false, kind: "nearStructureColor", structureColor: "tide" },
-  { id: "near2-stone", negated: false, kind: "nearStructureKind", structureKind: "stone" },
+  { id: "near2-hdb", negated: false, kind: "nearStructureKind", structureKind: "hdb" },
 ];
 
 export const EXAMPLE_PLAYERS: { id: string; color: PlayerColorId }[] = [
@@ -21,12 +21,12 @@ export const EXAMPLE_MAP = assembleMap(
   [2, 1, 5, 0, 4, 3],
   [180, 0, 180, 180, 0, 180],
   [
-    { hexId: 7, structure: { kind: "stone", color: "tide" } },
-    { hexId: 45, structure: { kind: "shack", color: "ivory" } },
-    { hexId: 54, structure: { kind: "shack", color: "tide" } },
-    { hexId: 59, structure: { kind: "stone", color: "ivory" } },
-    { hexId: 65, structure: { kind: "stone", color: "moss" } },
-    { hexId: 77, structure: { kind: "shack", color: "moss" } },
+    { hexId: 7, structure: { kind: "hdb", color: "tide" } },
+    { hexId: 45, structure: { kind: "shophouse", color: "ivory" } },
+    { hexId: 54, structure: { kind: "shophouse", color: "tide" } },
+    { hexId: 59, structure: { kind: "hdb", color: "ivory" } },
+    { hexId: 65, structure: { kind: "hdb", color: "moss" } },
+    { hexId: 77, structure: { kind: "shophouse", color: "moss" } },
   ],
   "normal",
 );

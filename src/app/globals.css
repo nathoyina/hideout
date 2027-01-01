@@ -123,7 +123,7 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-lg); }
   min-height: 0;
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: radial-gradient(ellipse at 50% 40%, #2b3b33, var(--color-well) 75%);
+  background: radial-gradient(ellipse at 50% 40%, #2a7ea3, #164e68 75%);
   touch-action: none;
 }
 

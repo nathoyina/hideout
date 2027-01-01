@@ -6,7 +6,7 @@ export default function GuidePage() {
       <header className="hero">
         <p className="eyebrow">Hideout</p>
         <h1>Map guide</h1>
-        <p className="muted">A picture key for the hex map. Share this page with anyone joining a search.</p>
+        <p className="muted">A picture key for the Singapore island map. Share this page with anyone joining a search.</p>
       </header>
       <section className="card">
         <MapGuide />

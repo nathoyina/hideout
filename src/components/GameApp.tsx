@@ -369,8 +369,8 @@ export function GameApp() {
           <p className="eyebrow">3–5 players · hidden clues</p>
           <h1>Hideout</h1>
           <p className="muted">
-            Each seeker holds one secret about where the creature dens. Ask, mark, and search the shared map until one
-            space is left.
+            Each seeker holds one secret about where the creature dens on Singapore island. Ask, mark, and search the
+            shared map until one space is left.
           </p>
         </header>
         <ExampleBoard />
@@ -721,7 +721,7 @@ function PlayerKey({
 function HowTo({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="How to play" closeLabel="Close rules" onClose={onClose}>
-      <p>Hideout is for 3 to 5 seekers. The map is six tiles of forest, desert, water, mountain, and swamp, with bear and cougar ranges and a few standing stones and abandoned shacks.</p>
+      <p>Hideout is for 3 to 5 seekers. The map is Singapore island, drawn as six tiles of rainforest, coast, reservoir, hill, and mangrove, with otter and macaque ranges and a few HDB blocks and shophouses.</p>
       <p>Each seeker gets one private clue. Together the clues name exactly one space: the hideout. No single clue, and no smaller group of clues, is enough on its own.</p>
       <p>A disc means “this space could still be the hideout, by my clue.” A cube means “my clue rules this space out.” Only one cube fits on a space. You cannot ask about, search, or mark a space that already has a cube.</p>
       <p>At the start, each seeker places two cubes on spaces their own clue rules out, one per turn.</p>
@@ -729,10 +729,10 @@ function HowTo({ onClose }: { onClose: () => void }) {
       <p>Play with robots starts a room with two robots. They place pieces, ask, and search by themselves, and they only know their own clue. The host can add or remove robots before the search starts.</p>
       <p>After someone finds the hideout, any seeker can tap Play again. The same room returns to the lobby so everyone can ready up for another search.</p>
       <p>If your question or search makes someone place a cube, you must place one of your own cubes too. A search wins only when every other seeker can mark the space with a disc.</p>
-      <p>Normal mode uses positive clues and three colours of each structure: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth structure colour, black.</p>
+      <p>Normal mode uses positive clues and three colours of each building: white, green, and blue. Advanced mode adds “the hideout is not…” clues and a fourth building colour, black.</p>
       <p>Open Clues for every clue a seeker could be holding, grouped by type.</p>
       <p>Shade ruled-out spaces to dim the spaces your clue says cannot be the hideout.</p>
-      <p>Open Map guide for pictures of each sign: a dark purple hex is swamp, a dashed outline is bear territory, an upright block is a standing stone, and a small house is an abandoned shack.</p>
+      <p>Open Map guide for pictures of each sign: a muted green hex is mangrove, a dashed outline is otter territory, a tall stacked block is an HDB, and a two-storey house with a pitched roof is a shophouse.</p>
       <p>Drag to move the map and scroll or pinch to zoom. To turn it, drag with the right mouse button or twist with two fingers. Top view looks straight down, and Fit brings the whole map back.</p>
     </Dialog>
   );

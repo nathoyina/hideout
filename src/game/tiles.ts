@@ -1,9 +1,9 @@
 import type { Terrain, Territory } from "./types";
 
 /**
- * Six original 6×3 survey tiles. Each string is one row of terrain:
- * F forest, D desert, W water, M mountain, S swamp.
- * Territory masks use the same layout: B bear, C cougar, . none.
+ * Six original 6×3 survey tiles of Singapore island. Each string is one row of terrain:
+ * R rainforest, C coast, W reservoir, H hill, M mangrove.
+ * Territory masks use the same layout: O otter, K macaque, . none.
  */
 export interface TileDef {
   id: number;
@@ -15,48 +15,48 @@ export interface TileDef {
 export const TILES: TileDef[] = [
   {
     id: 1,
-    name: "Northfold",
-    terrain: ["FFWMMD", "FSWMMD", "DSSWWD"],
-    territory: ["BB....", "BB.CC.", "..CC.."],
+    name: "Woodlands",
+    terrain: ["RRWHHC", "RMWHHC", "CMMWWC"],
+    territory: ["OO....", "OO.KK.", "..KK.."],
   },
   {
     id: 2,
-    name: "Reedwater",
-    terrain: ["WWWDDF", "SWWDDF", "SSMMFF"],
-    territory: ["....BB", ".C..BB", ".CC..."],
+    name: "Sungei Buloh",
+    terrain: ["WWWCCR", "MWWCCR", "MMHHRR"],
+    territory: ["....OO", ".K..OO", ".KK..."],
   },
   {
     id: 3,
-    name: "Highcairn",
-    terrain: ["MMDDFS", "MMDDSS", "WWDFFS"],
-    territory: ["BB....", ".BCC..", "..CC.."],
+    name: "Bukit Timah",
+    terrain: ["HHCCRM", "HHCCMM", "WWCRRM"],
+    territory: ["OO....", ".OKK..", "..KK.."],
   },
   {
     id: 4,
-    name: "Dunemeadow",
-    terrain: ["DDFFSW", "DDFFMW", "SSFMMW"],
-    territory: ["..BB..", "CCBB..", "CC...."],
+    name: "East Coast",
+    terrain: ["CCRRMW", "CCRRHW", "MMRHHW"],
+    territory: ["..OO..", "KKOO..", "KK...."],
   },
   {
     id: 5,
-    name: "Mosswell",
-    terrain: ["SSWFFM", "SSWDDM", "FFWDDM"],
-    territory: ["BB.CC.", "BB.C..", "....C."],
+    name: "MacRitchie",
+    terrain: ["MMWRRH", "MMWCCH", "RRWCCH"],
+    territory: ["OO.KK.", "OO.K..", "....K."],
   },
   {
     id: 6,
-    name: "Glassridge",
-    terrain: ["WMMFDS", "WMMFDS", "WWFFSS"],
-    territory: ["....BB", ".CC.BB", ".CC..."],
+    name: "Changi",
+    terrain: ["WHHRCM", "WHHRCM", "WWRRMM"],
+    territory: ["....OO", ".KK.OO", ".KK..."],
   },
 ];
 
 const TERRAIN_FROM: Record<string, Terrain> = {
-  F: "forest",
-  D: "desert",
-  W: "water",
-  M: "mountain",
-  S: "swamp",
+  R: "rainforest",
+  C: "coast",
+  W: "reservoir",
+  H: "hill",
+  M: "mangrove",
 };
 
 export function parseTerrain(ch: string): Terrain {
@@ -66,8 +66,8 @@ export function parseTerrain(ch: string): Terrain {
 }
 
 export function parseTerritory(ch: string): Territory {
-  if (ch === "B") return "bear";
-  if (ch === "C") return "cougar";
+  if (ch === "O") return "otter";
+  if (ch === "K") return "macaque";
   return null;
 }
 
@@ -83,7 +83,7 @@ export function assertTiles(): void {
       for (let c = 0; c < 6; c++) {
         parseTerrain(tile.terrain[r][c]);
         const t = tile.territory[r][c];
-        if (t !== "B" && t !== "C" && t !== ".") throw new Error(`Bad territory on tile ${tile.id}`);
+        if (t !== "O" && t !== "K" && t !== ".") throw new Error(`Bad territory on tile ${tile.id}`);
       }
     }
   }

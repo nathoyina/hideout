@@ -110,55 +110,66 @@ function merge(parts: BufferGeometry[]): BufferGeometry {
   return merged;
 }
 
-/** A small house. The roof carries the structure color, since that is what shows from above. */
-function shackShape(): { roof: BufferGeometry; walls: BufferGeometry; door: BufferGeometry } {
-  const walls = new BoxGeometry(0.42, 0.34, 0.5);
-  walls.translate(0, 0.17, 0);
+/** A two-storey shophouse. The roof carries the building color, since that is what shows from above. */
+function shophouseShape(): { roof: BufferGeometry; walls: BufferGeometry; arcade: BufferGeometry } {
+  const walls = new BoxGeometry(0.5, 0.42, 0.38);
+  walls.translate(0, 0.21, 0);
   const outline = new Shape();
-  outline.moveTo(-0.3, 0);
-  outline.lineTo(0.3, 0);
-  outline.lineTo(0, 0.3);
+  outline.moveTo(-0.32, 0);
+  outline.lineTo(0.32, 0);
+  outline.lineTo(0, 0.22);
   outline.closePath();
-  const roof = new ExtrudeGeometry(outline, { depth: 0.52, bevelEnabled: false });
-  roof.translate(0, 0.32, -0.27);
-  const door = new BoxGeometry(0.15, 0.22, 0.02);
-  door.translate(0, 0.11, 0.255);
-  for (const part of [walls, roof, door]) part.rotateY(0.35);
-  return { roof, walls, door };
+  const roof = new ExtrudeGeometry(outline, { depth: 0.44, bevelEnabled: false });
+  roof.translate(0, 0.42, -0.22);
+  const arcade = new BoxGeometry(0.52, 0.16, 0.08);
+  arcade.translate(0, 0.08, 0.2);
+  for (const part of [walls, roof, arcade]) part.rotateY(0.35);
+  return { roof, walls, arcade };
 }
 
-/** A weathered slab: narrower at the top and slightly turned. */
-function stoneShape(): BufferGeometry {
-  const slab = new CylinderGeometry(0.15, 0.22, 0.74, 5, 1);
-  slab.scale(1, 1, 0.75);
-  slab.translate(0, 0.37, 0);
-  return merge([slab]);
+/** A tall HDB slab. The whole block carries the building color. */
+function hdbShape(): { body: BufferGeometry; roof: BufferGeometry; bands: BufferGeometry } {
+  const body = new BoxGeometry(0.4, 0.92, 0.28);
+  body.translate(0, 0.46, 0);
+  const roof = new BoxGeometry(0.46, 0.07, 0.34);
+  roof.translate(0, 0.955, 0);
+  const bands = merge(
+    [0.22, 0.4, 0.58, 0.76].map((y) => {
+      const band = new BoxGeometry(0.42, 0.028, 0.3);
+      band.translate(0, y, 0);
+      return band;
+    }),
+  );
+  for (const part of [body, roof, bands]) part.rotateY(0.28);
+  return { body, roof, bands };
 }
 
-function treeShape(): { trunk: BufferGeometry; crown: BufferGeometry } {
-  const trunk = new CylinderGeometry(0.035, 0.045, 0.14, 5);
-  trunk.translate(0, 0.07, 0);
-  const low = new ConeGeometry(0.17, 0.3, 6);
-  low.translate(0, 0.27, 0);
-  const high = new ConeGeometry(0.12, 0.26, 6);
-  high.translate(0, 0.43, 0);
-  return { trunk, crown: merge([low, high]) };
+function rainTreeShape(): { trunk: BufferGeometry; crown: BufferGeometry } {
+  const trunk = new CylinderGeometry(0.03, 0.045, 0.18, 5);
+  trunk.translate(0, 0.09, 0);
+  const crown = new SphereGeometry(0.2, 8, 6);
+  crown.scale(1.25, 0.42, 1.25);
+  crown.translate(0, 0.26, 0);
+  return { trunk, crown };
 }
 
-function reedShape(): BufferGeometry {
+function mangroveShape(): BufferGeometry {
   const parts: BufferGeometry[] = [];
-  const stems: [number, number, number][] = [
-    [-0.05, 0.3, 0.02],
-    [0.02, 0.38, -0.03],
-    [0.07, 0.26, 0.04],
+  const roots: [number, number, number][] = [
+    [-0.06, 0.16, 0.03],
+    [0.05, 0.18, -0.02],
+    [0.01, 0.14, 0.06],
+    [-0.02, 0.15, -0.05],
   ];
-  for (const [x, height, z] of stems) {
-    const stem = new CylinderGeometry(0.012, 0.016, height, 4);
-    stem.translate(x, height / 2, z);
-    const head = new CylinderGeometry(0.026, 0.026, 0.09, 5);
-    head.translate(x, height, z);
-    parts.push(stem, head);
+  for (const [x, height, z] of roots) {
+    const root = new CylinderGeometry(0.012, 0.02, height, 4);
+    root.translate(x, height / 2, z);
+    parts.push(root);
   }
+  const canopy = new SphereGeometry(0.11, 6, 5);
+  canopy.scale(1.2, 0.55, 1.2);
+  canopy.translate(0, 0.22, 0);
+  parts.push(canopy);
   return merge(parts);
 }
 
@@ -205,6 +216,7 @@ export class BoardModel {
     hexes.forEach((hex, index) => this.indexOf.set(hex.id, index));
     this.solid = this.own(new MeshStandardMaterial({ roughness: 0.82, flatShading: true }));
 
+    this.addSea();
     this.tiles = this.addGround();
     this.addScenery();
     this.addTerritories();
@@ -317,6 +329,16 @@ export class BoardModel {
     return mesh;
   }
 
+  private addSea() {
+    const sea = new Mesh(
+      this.own(new CylinderGeometry(16, 16, 0.1, 48)),
+      this.own(new MeshStandardMaterial({ color: BOARD_COLOR.sea, roughness: 0.32 })),
+    );
+    sea.position.y = -0.32;
+    sea.receiveShadow = true;
+    this.group.add(sea);
+  }
+
   private addGround(): InstancedMesh {
     const tray = new InstancedMesh(
       this.own(hexTile(1.1)),
@@ -343,11 +365,10 @@ export class BoardModel {
   private addScenery() {
     const trunks: Placement[] = [];
     const crowns: Placement[] = [];
-    const peaks: Placement[] = [];
-    const snow: Placement[] = [];
-    const dunes: Placement[] = [];
+    const hills: Placement[] = [];
+    const sand: Placement[] = [];
     const ripples: Placement[] = [];
-    const reeds: Placement[] = [];
+    const mangroves: Placement[] = [];
     const pools: Placement[] = [];
 
     this.hexes.forEach((hex, i) => {
@@ -361,29 +382,26 @@ export class BoardModel {
         const turn = noise(hex.id, n + 30) * Math.PI * 2;
         const add = (list: Placement[], color: string, matrix: Matrix4) => list.push({ hex: hex.id, color, matrix });
 
-        if (hex.terrain === "forest") {
+        if (hex.terrain === "rainforest") {
           add(trunks, "#5b4230", place(jitterX, y, jitterZ, size, turn));
-          add(crowns, n % 2 ? "#2f5c43" : "#386b4d", place(jitterX, y, jitterZ, size, turn));
-        } else if (hex.terrain === "mountain" && n !== 1) {
+          add(crowns, n % 2 ? "#245c38" : "#2f7346", place(jitterX, y, jitterZ, size, turn));
+        } else if (hex.terrain === "hill" && n !== 1) {
           const height = size * (n === 0 ? 0.62 : 1);
-          add(peaks, n % 2 ? "#7c7871" : "#96928b", place(jitterX, y, jitterZ, height, turn));
-          add(snow, "#f1efea", place(jitterX, y, jitterZ, height, turn));
-        } else if (hex.terrain === "desert" && n > 1) {
-          add(dunes, "#e3c684", place(jitterX, y, jitterZ, [0.3 * size, 0.11 * size, 0.17], (turn - Math.PI) * 0.12));
-        } else if (hex.terrain === "water" && n !== 0) {
+          add(hills, n % 2 ? "#5f7a42" : "#7a9456", place(jitterX, y, jitterZ, height, turn));
+        } else if (hex.terrain === "coast" && n > 1) {
+          add(sand, "#edd7a4", place(jitterX, y, jitterZ, [0.3 * size, 0.08 * size, 0.18], (turn - Math.PI) * 0.12));
+        } else if (hex.terrain === "reservoir" && n !== 0) {
           add(ripples, "#8fc0dc", place(jitterX, y, jitterZ, size, (turn - Math.PI) * 0.08));
-        } else if (hex.terrain === "swamp") {
-          if (n < 2) add(pools, "#4a3f55", place(jitterX, y, jitterZ, [0.24 * size, 1, 0.16 * size], turn));
-          else add(reeds, "#a3a860", place(jitterX, y, jitterZ, size, turn));
+        } else if (hex.terrain === "mangrove") {
+          if (n < 2) add(pools, "#3d5644", place(jitterX, y, jitterZ, [0.24 * size, 1, 0.16 * size], turn));
+          else add(mangroves, "#3f6a45", place(jitterX, y, jitterZ, size, turn));
         }
       });
     });
 
-    const tree = treeShape();
-    const peak = new ConeGeometry(0.31, 0.62, 5);
-    peak.translate(0, 0.31, 0);
-    const cap = new ConeGeometry(0.125, 0.245, 5);
-    cap.translate(0, 0.505, 0);
+    const tree = rainTreeShape();
+    const peak = new ConeGeometry(0.28, 0.42, 6);
+    peak.translate(0, 0.21, 0);
     const ripple = new TorusGeometry(0.15, 0.016, 4, 10, Math.PI);
     ripple.rotateX(-Math.PI / 2);
     ripple.scale(1, 1, 0.5);
@@ -391,11 +409,10 @@ export class BoardModel {
     const shapes: [BufferGeometry, Placement[]][] = [
       [tree.trunk, trunks],
       [tree.crown, crowns],
-      [peak, peaks],
-      [cap, snow],
-      [new SphereGeometry(1, 14, 8), dunes],
+      [peak, hills],
+      [new SphereGeometry(1, 14, 8), sand],
       [ripple, ripples],
-      [reedShape(), reeds],
+      [mangroveShape(), mangroves],
       [pool, pools],
     ];
     for (const [shape, items] of shapes) {
@@ -405,7 +422,7 @@ export class BoardModel {
   }
 
   private addTerritories() {
-    const outline = (kind: "bear" | "cougar"): Placement[] =>
+    const outline = (kind: "otter" | "macaque"): Placement[] =>
       this.hexes.flatMap((hex, i) =>
         hex.territory === kind
           ? [
@@ -417,14 +434,14 @@ export class BoardModel {
             ]
           : [],
       );
-    const bears = outline("bear");
-    const cougars = outline("cougar");
-    if (bears.length) this.addInstances(hexDashes(0.82), this.solid, bears);
-    if (cougars.length) this.addInstances(hexRing(0.76, 0.84, 0.05), this.solid, cougars);
+    const otters = outline("otter");
+    const macaques = outline("macaque");
+    if (otters.length) this.addInstances(hexDashes(0.82), this.solid, otters);
+    if (macaques.length) this.addInstances(hexRing(0.76, 0.84, 0.05), this.solid, macaques);
   }
 
   private addStructures() {
-    const standing = (kind: "stone" | "shack", color?: string): Placement[] =>
+    const standing = (kind: "hdb" | "shophouse", color?: string): Placement[] =>
       this.hexes.flatMap((hex, i) =>
         hex.structure?.kind === kind
           ? [
@@ -436,15 +453,20 @@ export class BoardModel {
             ]
           : [],
       );
-    const stones = standing("stone");
-    const shacks = standing("shack");
-    // Clues name structure colors, so those stay true even on shaded spaces.
-    if (stones.length) this.addInstances(stoneShape(), this.solid, stones, false);
-    if (shacks.length) {
-      const { roof, walls, door } = shackShape();
-      this.addInstances(roof, this.solid, shacks, false);
-      this.addInstances(walls, this.solid, standing("shack", "#b08a5c"), false);
-      this.addInstances(door, this.solid, standing("shack", "#4a3524"), false);
+    const hdbs = standing("hdb");
+    const shophouses = standing("shophouse");
+    // Clues name building colors, so those stay true even on shaded spaces.
+    if (hdbs.length) {
+      const { body, roof, bands } = hdbShape();
+      this.addInstances(body, this.solid, hdbs, false);
+      this.addInstances(roof, this.solid, hdbs, false);
+      this.addInstances(bands, this.solid, standing("hdb", "#1c2822"), false);
+    }
+    if (shophouses.length) {
+      const { roof, walls, arcade } = shophouseShape();
+      this.addInstances(roof, this.solid, shophouses, false);
+      this.addInstances(walls, this.solid, standing("shophouse", "#e6d3b0"), false);
+      this.addInstances(arcade, this.solid, standing("shophouse", "#c4b08a"), false);
     }
   }
 
